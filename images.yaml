@@ -13,9 +13,9 @@ release: "0.6"
 # External parents, referenced by manifests' `from:`. Pinned tag@digest,
 # bumped by Renovate (group "cores").
 cores:
-  core-ubuntu-noble: ghcr.io/xorhub/waas-core-images/core-ubuntu-noble:1.0.9@sha256:e8dcf10ef38aa623da0ce7f5921ee22e3d3540678f4ef9e1aaa18b6398b04b88
-  core-debian-13: ghcr.io/xorhub/waas-core-images/core-debian-13:1.0.9@sha256:eb0f22b5cd045eba64956f74bb27fa409b317a4423106289dfd9363628e5298e
-  core-fedora-43: ghcr.io/xorhub/waas-core-images/core-fedora-43:1.0.9@sha256:a175c6069f1c87dec394342751ba9fddb07a24ded0ef5ec118c13d35c5929fec
+  core-ubuntu-noble: ghcr.io/xorhub/waas-core-images/core-ubuntu-noble:1.1.0@sha256:0819fc7a4d3e48aafdd03b73213f29907a6ce2d15670d1eaf0cb0e829931e07d
+  core-debian-13: ghcr.io/xorhub/waas-core-images/core-debian-13:1.1.0@sha256:a7f84e6e9f0ceb1aba9be172972ecc675155c44067ce18203894f8ce94eb17cb
+  core-fedora-43: ghcr.io/xorhub/waas-core-images/core-fedora-43:1.1.0@sha256:e4a736cd6b4976892070ecc8be06e2b74db040cd5c3b33e876e7031c32ccc663
 
 # OS keys a manifest may name (`os:`); the OS itself comes from the core.
 os:
