@@ -62,6 +62,10 @@ ARG INSTALL_SUDO=0
 RUN if [ "${INSTALL_SUDO}" = "1" ]; then \
         apt-get update && \
         apt-get install -y --no-install-recommends sudo && \
+        # Ubuntu 26.04: /usr/bin/sudo is an alternatives symlink to the real
+        # setuid /usr/bin/sudo.ws; the suid sweep and smoke gate want a plain
+        # /usr/bin/sudo file.
+        if [ -L /usr/bin/sudo ]; then mv -f "$(readlink -f /usr/bin/sudo)" /usr/bin/sudo; fi && \
         printf '#1000 ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/waas-dev && \
         chmod 0440 /etc/sudoers.d/waas-dev && \
         apt-get clean && \
