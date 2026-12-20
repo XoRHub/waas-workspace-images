@@ -41,7 +41,7 @@ permissions:
 
 jobs:
   publish-catalog-kasmweb:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
