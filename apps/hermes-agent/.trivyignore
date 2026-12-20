@@ -133,3 +133,14 @@ CVE-2026-96644
 CVE-2026-96778
 GHSA-78g4-xqwv-q3g8
 GHSA-pxh4-856f-4h89
+
+# /usr/bin/pebble (Go 1.27.3 stdlib) ships in the ubuntu:26.04 base image of
+# core-ubuntu-noble, not as a package; nothing here runs it. Fixed only when
+# Canonical rebuilds it with Go 1.27.5. Drop with the next core-ubuntu bump
+# that scans clean.
+CVE-2026-97044
+CVE-2026-97047
+CVE-2026-97048
+CVE-2026-97049
+CVE-2026-97050
+CVE-2026-97053
