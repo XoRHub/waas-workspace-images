@@ -146,7 +146,7 @@ jobs:
           repository: XoRHub/waas-core-images
           ref: main
           path: .waas-core-images
-      - uses: astral-sh/setup-uv@v9.0.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: |
           catalog="catalogs/${VERSION%.*}/catalog.yaml"
           uv run ci/generate_catalog.py --version "${VERSION}"
