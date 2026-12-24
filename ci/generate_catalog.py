@@ -18,6 +18,12 @@ profile/recommended mirror the platform-side doctrine of the core's
 HARDENING.md (RECOMMENDATION_STANDARD/RECOMMENDATION_DEV) and are
 derived from the variant's `profile:`; recommended.env layers the
 manifest's own `env:` hints on top of the smoke:-derived protocol ones.
+
+versions[] lists the current release (the entry's default `image`)
+then the same app in earlier minors, HISTORY_MINORS minors in total,
+each `waas: ">=<its minor>"`. Earlier minors are read from the published
+catalogs (--history-dir, default: <root>/catalogs; release.yml points it
+at main's, which the build commit may predate).
 """
 from __future__ import annotations
 
@@ -29,6 +35,8 @@ import sys
 from pathlib import Path
 
 import yaml
+
+from generate_kasm_catalog import load_previous
 
 
 def toolkit_dir() -> Path:
@@ -49,6 +57,9 @@ API_VERSION = "waas.xorhub.io/catalog/v1"
 DEFAULT_REGISTRY = "ghcr.io/" + os.environ.get(
     "GITHUB_REPOSITORY", "XoRHub/waas-workspace-images").lower()
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+MINOR_RE = re.compile(r"^\d+\.\d+$")
+# Minors listed in an entry's versions[], the current one included (planned: 3).
+HISTORY_MINORS = 2
 
 # variant profile (standard/dev) -> wire Entry.profile.
 PROFILE_WIRE_NAME = {"standard": "hardened", "dev": "normal"}
@@ -137,9 +148,44 @@ def output_path(version: str) -> Path:
     return Path("catalogs") / version.rsplit(".", 1)[0] / "catalog.yaml"
 
 
-def catalog(variants: dict[str, dict], registry: str, version: str) -> dict:
+def version_item(version: str, image: str, minor: str) -> dict:
+    # No upper bound: a later waas' compatibility is unknown, and waas would flag the image incompatible.
+    return {"version": version, "image": image, "waas": f">={minor}"}
+
+
+def previous_versions(history_dir: Path, version: str) -> dict[str, list[dict]]:
+    """app -> versions[] items of the minors before `version`'s, newest
+    first, at most HISTORY_MINORS - 1 per app, read from the published
+    <history_dir>/<M.m>/catalog.yaml (each holds that minor's latest
+    patch). Per app, so a gap or an app missing from a minor falls back
+    to the next lower minor that has it. A missing or garbled file, or an
+    entry without app/image/version, is skipped: history never fails a
+    release."""
+    current = tuple(int(p) for p in version.split(".")[:2])
+    minors = sorted(
+        ((tuple(int(p) for p in d.name.split(".")), d)
+         for d in (history_dir.iterdir() if history_dir.is_dir() else [])
+         if MINOR_RE.match(d.name)),
+        reverse=True)
+    out: dict[str, list[dict]] = {}
+    for minor, d in minors:
+        if minor >= current:
+            continue
+        for app, e in load_previous(d / "catalog.yaml").items():
+            image, ver = e.get("image"), e.get("version")
+            items = out.setdefault(app, [])
+            if isinstance(image, str) and isinstance(ver, str) \
+                    and len(items) < HISTORY_MINORS - 1:
+                items.append(version_item(ver, image, d.name))
+    return out
+
+
+def catalog(variants: dict[str, dict], registry: str, version: str,
+            history_dir: Path | None = None) -> dict:
     if not VERSION_RE.match(version):
         sys.exit(f"version must be X.Y.Z, got {version!r}")
+    history = previous_versions(history_dir, version) if history_dir else {}
+    minor = version.rsplit(".", 1)[0]
     images = []
     for name, v in sorted(variants.items()):
         entry = {
@@ -160,6 +206,9 @@ def catalog(variants: dict[str, dict], registry: str, version: str) -> dict:
             entry["architectures"] = [a.split("/", 1)[-1] for a in v["archs"]]
         entry["profile"] = PROFILE_WIRE_NAME[v["profile"]]
         entry["recommended"] = recommended_for(v)
+        # The current release first: it is the entry's default `image`.
+        entry["versions"] = [version_item(version, entry["image"], minor),
+                             *history.get(name, [])]
         images.append(entry)
     return {"apiVersion": API_VERSION, "images": images}
 
@@ -171,12 +220,16 @@ def main() -> None:
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path, default=None,
                         help="default: catalogs/<X.Y>/catalog.yaml")
+    parser.add_argument("--history-dir", type=Path, default=None,
+                        help="published catalogs/ to read earlier minors from "
+                             "(default: <root>/catalogs)")
     args = parser.parse_args()
 
     root = args.root.resolve()
     cfg = gp.load_config(root)
     variants = gp.flatten_variants(gp.load_manifests(root, cfg["layers"]), cfg)
-    out = catalog(variants, args.registry, args.version)
+    out = catalog(variants, args.registry, args.version,
+                  args.history_dir or root / "catalogs")
 
     out_path = args.output or root / output_path(args.version)
     out_path.parent.mkdir(parents=True, exist_ok=True)

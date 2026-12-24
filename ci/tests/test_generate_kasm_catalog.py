@@ -380,6 +380,23 @@ class LoadPrevious(unittest.TestCase):
                             "  app: terminal\n- image: x\n")
             self.assertEqual(list(gkc.load_previous(path)), ["terminal"])
 
+    def test_skips_non_mappings_and_keeps_first_duplicate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.yaml"
+            path.write_text(yaml.safe_dump({"images": [
+                "terminal", {"app": "terminal", "image": "first"},
+                {"app": "terminal", "image": "second"}, {"app": ["x"]}]}))
+            self.assertEqual(gkc.load_previous(path),
+                             {"terminal": {"app": "terminal", "image": "first"}})
+
+    def test_non_utf8_or_non_mapping_file_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.yaml"
+            path.write_bytes(b"images: [\xff\xfe]\n")
+            self.assertEqual(gkc.load_previous(path), {})
+            path.write_text("- a list\n")
+            self.assertEqual(gkc.load_previous(path), {})
+
 
 class AppendMappingEntry(unittest.TestCase):
     def test_appends_without_disturbing_existing_content(self):

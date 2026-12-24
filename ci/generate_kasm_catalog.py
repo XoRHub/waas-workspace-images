@@ -214,15 +214,19 @@ def recommended_for(profile: str) -> dict:
 def load_previous(path: Path) -> dict[str, dict]:
     """Best-effort read of the catalog last written at `path`, keyed by
     app name — the source of preserved descriptions and of hardening
-    verdicts reused for an unchanged image:version. Anything wrong with
-    the file just means no fallback, never a hard error."""
-    if not path.exists():
-        return {}
+    verdicts reused for an unchanged image:version (also generate_catalog.py's
+    versions[] history). Anything wrong with the file just means no
+    fallback, never a hard error; an entry that is not a mapping or has no
+    string app is skipped, and a duplicated app keeps its first entry."""
     try:
-        data = yaml.safe_load(path.read_text()) or {}
-    except yaml.YAMLError:
+        images = (yaml.safe_load(path.read_text()) or {}).get("images")
+    except (OSError, ValueError, AttributeError, yaml.YAMLError):
         return {}
-    return {img["app"]: img for img in data.get("images", []) if "app" in img}
+    out: dict[str, dict] = {}
+    for img in images if isinstance(images, list) else []:
+        if isinstance(img, dict) and isinstance(img.get("app"), str):
+            out.setdefault(img["app"], img)
+    return out
 
 
 def catalog(

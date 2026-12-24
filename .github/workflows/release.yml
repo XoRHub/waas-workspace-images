@@ -146,10 +146,17 @@ jobs:
           repository: XoRHub/waas-core-images
           ref: main
           path: .waas-core-images
+      # versions[] history: the earlier minors' catalogs are committed to
+      # main after the build commit, which may predate them.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: .catalog-history
+          sparse-checkout: catalogs
       - uses: astral-sh/setup-uv@v10.4.2
       - run: |
           catalog="catalogs/${VERSION%.*}/catalog.yaml"
-          uv run ci/generate_catalog.py --version "${VERSION}"
+          uv run ci/generate_catalog.py --version "${VERSION}" --history-dir .catalog-history/catalogs
           uv run ci/validate_catalog.py "${catalog}"
           sh ci/commit_catalog.sh "${catalog}" "chore(catalog): publish ${catalog} for v${VERSION}"
 
