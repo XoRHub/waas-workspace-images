@@ -79,6 +79,30 @@ class ValidateCatalog(unittest.TestCase):
         data["images"][0]["kasmvnc"] = {"version": "1.5.1", "bogus": True}
         self.assertTrue(vc.validate(data, SCHEMA))
 
+    def test_versions_valid(self):
+        # The shape ci/generate_catalog.py emits: tag-only, waas lower bound.
+        data = minimal()
+        image = data["images"][0]["image"]
+        data["images"][0]["versions"] = [
+            {"version": "0.4.0", "image": image, "waas": ">=0.4"},
+            {"version": "0.3.2", "image": image.replace("0.4.0", "0.3.2"), "waas": ">=0.3"},
+        ]
+        self.assertEqual(vc.validate(data, SCHEMA), [])
+
+    def test_versions_must_list_the_entry_image(self):
+        data = minimal()
+        image = data["images"][0]["image"]
+        data["images"][0]["versions"] = [
+            {"version": "0.3.2", "image": image.replace("0.4.0", "0.3.2")}]
+        self.assertEqual(vc.validate(data, SCHEMA), [
+            f"images.0.image: {image!r} is not one of its versions[].image"])
+
+    def test_versions_item_unknown_key(self):
+        data = minimal()
+        data["images"][0]["versions"] = [
+            {"version": "0.4.0", "image": data["images"][0]["image"], "bogus": True}]
+        self.assertTrue(vc.validate(data, SCHEMA))
+
     def test_profile_out_of_enum(self):
         data = minimal()
         data["images"][0]["profile"] = "bogus"

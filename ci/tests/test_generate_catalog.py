@@ -1,12 +1,17 @@
 """Format-contract tests for ci/generate_catalog.py against fabricated
 manifests. stdlib unittest only; the core toolkit is located through
 WAAS_CORE_IMAGES_DIR (see generate_catalog.toolkit_dir)."""
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import generate_catalog as gc  # noqa: E402
+import validate_catalog as vc  # noqa: E402
 
 gp = gc.gp
 
@@ -67,6 +72,9 @@ class CatalogFormat(unittest.TestCase):
             "architectures": ["amd64"],
             "profile": "hardened",
             "recommended": gc.RECOMMENDATION_STANDARD,
+            "versions": [{"version": "0.4.2",
+                          "image": f"{REGISTRY}/ubuntu-xfce:0.4.2",
+                          "waas": ">=0.4"}],
         })
 
     def test_version_is_the_release_for_every_entry(self):
@@ -237,6 +245,118 @@ class CatalogRecommended(unittest.TestCase):
         out = gc.catalog(gp.flatten_variants(MANIFESTS, CFG), "reg", "1.0.0")
         by_app = {e["app"]: e for e in out["images"]}
         self.assertNotIn("env", by_app["ubuntu-xfce"]["recommended"])
+
+
+def write_catalog(history: Path, minor: str, patch: int, apps) -> None:
+    d = history / minor
+    d.mkdir(parents=True)
+    (d / "catalog.yaml").write_text(yaml.safe_dump({
+        "apiVersion": gc.API_VERSION,
+        "images": [{"image": f"{REGISTRY}/{a}:{minor}.{patch}", "app": a,
+                    "version": f"{minor}.{patch}"} for a in apps],
+    }))
+
+
+def item(app: str, version: str) -> dict:
+    return {"version": version, "image": f"{REGISTRY}/{app}:{version}",
+            "waas": ">=" + version.rsplit(".", 1)[0]}
+
+
+class CatalogVersions(unittest.TestCase):
+    APPS = ["debian-xfce", "ubuntu-firefox", "ubuntu-xfce"]
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.history = Path(tmp.name)
+        self.variants = gp.flatten_variants(MANIFESTS, CFG)
+
+    def versions(self, version="0.8.1"):
+        out = gc.catalog(self.variants, REGISTRY, version, self.history)
+        return {e["app"]: e["versions"] for e in out["images"]}
+
+    def test_no_history(self):
+        for app, versions in self.versions().items():
+            self.assertEqual(versions, [item(app, "0.8.1")])
+        out = gc.catalog(self.variants, REGISTRY, "0.8.1")
+        self.assertEqual(out, gc.catalog(self.variants, REGISTRY, "0.8.1",
+                                         self.history / "missing"))
+
+    def test_one_previous_minor(self):
+        write_catalog(self.history, "0.7", 2, self.APPS)
+        self.assertEqual(self.versions()["ubuntu-firefox"],
+                         [item("ubuntu-firefox", "0.8.1"), item("ubuntu-firefox", "0.7.2")])
+
+    def test_keeps_history_minors_in_total(self):
+        for minor in ("0.5", "0.6", "0.7"):
+            write_catalog(self.history, minor, 0, self.APPS)
+        for app, versions in self.versions().items():
+            self.assertEqual(len(versions), gc.HISTORY_MINORS)
+            self.assertEqual(versions[1], item(app, "0.7.0"))
+
+    def test_minors_ordered_numerically(self):
+        write_catalog(self.history, "0.9", 3, self.APPS)
+        write_catalog(self.history, "0.10", 1, self.APPS)
+        self.assertEqual(self.versions("0.11.0")["ubuntu-xfce"][1], item("ubuntu-xfce", "0.10.1"))
+
+    def test_only_lower_minors(self):
+        write_catalog(self.history, "0.8", 0, self.APPS)  # the minor being generated
+        write_catalog(self.history, "0.9", 0, self.APPS)
+        for app, versions in self.versions().items():
+            self.assertEqual(versions, [item(app, "0.8.1")])
+
+    def test_app_absent_from_previous_minor(self):
+        write_catalog(self.history, "0.7", 0, ["ubuntu-xfce"])
+        by_app = self.versions()
+        self.assertEqual(len(by_app["ubuntu-xfce"]), 2)
+        self.assertEqual(by_app["ubuntu-firefox"], [item("ubuntu-firefox", "0.8.1")])
+
+    def test_gap_falls_back_per_app(self):
+        write_catalog(self.history, "0.5", 4, self.APPS)
+        write_catalog(self.history, "0.6", 1, ["ubuntu-xfce"])  # no 0.7 at all
+        by_app = self.versions()
+        self.assertEqual(by_app["ubuntu-xfce"][1:], [item("ubuntu-xfce", "0.6.1")])
+        self.assertEqual(by_app["ubuntu-firefox"][1:], [item("ubuntu-firefox", "0.5.4")])
+
+    def test_missing_or_garbled_previous_files_ignored(self):
+        write_catalog(self.history, "0.2", 0, self.APPS)
+        (self.history / "0.3").mkdir()  # no catalog.yaml
+        (self.history / "0.4").write_text("")  # a file, not a minor directory
+        (self.history / "0.5").mkdir()
+        (self.history / "0.5" / "catalog.yaml").write_text("images: [unclosed\n")
+        (self.history / "0.6").mkdir()
+        (self.history / "0.6" / "catalog.yaml").write_bytes(b"images: [\xff\xfe]\n")
+        (self.history / "0.7").mkdir()
+        (self.history / "0.7" / "catalog.yaml").write_text(yaml.safe_dump({"images": [
+            "not-a-mapping",
+            {"app": "ubuntu-xfce", "version": "0.7.0"},          # no image
+            {"app": "ubuntu-firefox", "image": "x:0.7.0"},      # no version
+        ]}))
+        for name in ("latest", "0.7-rc"):  # not minors: never read
+            write_catalog(self.history, name, 0, self.APPS)
+        for app, versions in self.versions().items():
+            self.assertEqual(versions[1:], [item(app, "0.2.0")])
+
+    def test_default_item_is_the_entry_image(self):
+        write_catalog(self.history, "0.7", 2, self.APPS)
+        out = gc.catalog(self.variants, REGISTRY, "0.8.1", self.history)
+        for entry in out["images"]:
+            self.assertEqual(entry["versions"][0]["image"], entry["image"])
+            self.assertEqual(entry["versions"][0]["version"], entry["version"])
+            self.assertEqual(list(entry)[-1], "versions")
+
+    def test_other_fields_unchanged_by_history(self):
+        write_catalog(self.history, "0.7", 2, self.APPS)
+        bare = gc.catalog(self.variants, REGISTRY, "0.8.1")
+        out = gc.catalog(self.variants, REGISTRY, "0.8.1", self.history)
+        strip = lambda c: [{k: v for k, v in e.items() if k != "versions"} for e in c["images"]]
+        self.assertEqual(strip(out), strip(bare))
+
+    def test_output_validates_against_schema(self):
+        write_catalog(self.history, "0.7", 2, self.APPS)
+        out = gc.catalog(self.variants, REGISTRY, "0.8.1", self.history)
+        schema = json.loads(vc.SCHEMA_PATH.read_text())
+        self.assertEqual(vc.validate(out, schema), [])
 
 
 class ThisRepo(unittest.TestCase):

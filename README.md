@@ -88,6 +88,13 @@ in sync by PR). `release.yml` commits it to `main` for every release
 through the Contents API (signed commits); `main` hosts the catalogs of
 every supported minor.
 
+Each entry's `versions[]` lists its current release (the entry's
+default `image`) then the same image in the previous minor that has it,
+read from `main`'s `catalogs/<M.m>/catalog.yaml` (2 minors in total,
+`HISTORY_MINORS`). Each version carries `waas: ">=M.m"`, the minor it
+was released for — a lower bound only: compatibility with a later waas
+is unknown, and an upper bound would make waas flag the image incompatible.
+
 `catalogs/<X.Y>/catalog-kasmweb.yaml` is the second catalog of the same
 minor, backing the chart's `catalogs.kasm` bootstrap: the upstream
 `docker.io/kasmweb/*` images, the only ones here this repo does not
