@@ -1,0 +1,56 @@
+/* Shared by index.html and api.html: design tokens (light/dark), navbar, hero,
+   code block and footer. Page-specific rules stay inline in each page. */
+:root{
+  --bg:#f1f5f9; --surface:#ffffff; --surface2:#f8fafc; --fg:#0f172a; --text:#334155; --muted:#5b6b81; --faint:#94a3b8;
+  --line:#e2e8f0; --line2:#cbd5e1; --accent:#2563eb; --accent-hover:#1d4ed8; --accent-soft:#eff6ff;
+  --ok-bg:#dcfce7; --ok-fg:#15803d; --amber-bg:#fef3c7; --amber-fg:#92400e; --bad-bg:#fee2e2; --bad-fg:#b91c1c;
+  --code-bg:#0f172a; --code-fg:#e2e8f0; --shadow:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.06);
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#020617; --surface:#0f172a; --surface2:#1e293b; --fg:#f8fafc; --text:#dbe4f0; --muted:#94a3b8; --faint:#64748b;
+  --line:#1e293b; --line2:#334155; --accent:#3b82f6; --accent-hover:#60a5fa; --accent-soft:#172554;
+  --ok-bg:#14532d; --ok-fg:#86efac; --amber-bg:#78350f; --amber-fg:#fcd34d; --bad-bg:#7f1d1d; --bad-fg:#fca5a5;
+  --code-bg:#050a14; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#020617; --surface:#0f172a; --surface2:#1e293b; --fg:#f8fafc; --text:#dbe4f0; --muted:#94a3b8; --faint:#64748b;
+  --line:#1e293b; --line2:#334155; --accent:#3b82f6; --accent-hover:#60a5fa; --accent-soft:#172554;
+  --ok-bg:#14532d; --ok-fg:#86efac; --amber-bg:#78350f; --amber-fg:#fcd34d; --bad-bg:#7f1d1d; --bad-fg:#fca5a5;
+  --code-bg:#050a14; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}
+*{box-sizing:border-box}
+:root[data-theme="light"]{color-scheme:light}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* navbar: the website's layout (wordmark left, links right), the portal's slate surfaces */
+.nav{background:var(--surface);border-bottom:1px solid var(--line)}
+.nav .row{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{height:42px;width:auto;display:block}
+.brand .sep{width:1px;height:24px;background:var(--line2)}
+.brand .sub{font-weight:600;color:var(--fg);white-space:nowrap}
+.brand .logo-dark{display:none}
+:root[data-theme="dark"] .logo-light{display:none}
+:root[data-theme="dark"] .logo-dark{display:block}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .logo-light{display:none}
+  :root:not([data-theme="light"]) .logo-dark{display:block}}
+.links{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.links a,.links button{color:var(--text);background:none;border:0;border-radius:6px;padding:7px 11px;font-size:14px;font-weight:500;cursor:pointer}
+.links a:hover,.links button:hover{background:var(--surface2);color:var(--accent);text-decoration:none}
+.links a[aria-current=page]{background:var(--accent-soft);color:var(--accent-hover)}
+/* hero */
+.hero{padding:30px 0 22px}
+.hero h1{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--fg)}
+.hero p{margin:8px 0 0;color:var(--muted);max-width:64ch}
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:12px 14px;overflow-x:auto;font:12.5px/1.6 var(--mono);position:relative}
+.tw{overflow-x:auto}
+footer{background:#0f172a;color:#94a3b8;padding:22px 0 30px;font-size:13px;border-top:1px solid #1e293b}
+footer a{color:#cbd5e1}
+footer .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:860px){.links{flex-wrap:nowrap;gap:0}.links a,.links button{padding:7px 6px;font-size:13px;white-space:nowrap}.links a.opt{display:none}.nav .row{gap:8px}}
+@media(max-width:640px){.hero h1{font-size:23px}.brand .sep,.brand .sub{display:none}.brand img{height:32px}}

@@ -19,7 +19,7 @@ shared/              files bind-mounted into several images (Firefox apt install
 images.yaml          layers, release minor, pinned cores, default archs, trivy gate
 catalogs/<X.Y>/      per waas minor: catalog.yaml (our images, by release.yml),
                      catalog-kasmweb.yaml (upstream kasmweb, by catalog-kasmweb.yml)
-site/                GitHub Pages: index.html, favicon.svg, img/ committed; the rest built by `make registry`
+site/                GitHub Pages: index.html, api.html, site.css, theme.js, site.js, favicon.svg, img/ committed; the rest built by `make registry`
 ci/                  catalog generators/validator, vendored waas schema, release/schema sync, tests
 examples/            WorkspaceTemplate and NetworkPolicy consuming an image
 HARDENING.md         app-specific gaps on top of the core's hardening contract
@@ -144,10 +144,19 @@ is not merged. The same site serves the vendored schema
 raw layout; `make registry` builds it into `site/`. The root
 <https://xorhub.github.io/waas-workspace-images/> is a browsable page over
 that `catalog.json` (search, filters, per-app versions with copyable image
-references, ready-to-paste `WorkspaceImage` snippets): one self-contained
-`site/index.html` (inline CSS and JS, no build step; it fetches
-`catalog.json` at load) with its tracked assets `site/favicon.svg` and
-`site/img/`. Icons come from the dashboard-icons CDN (`icon:` slug).
+references, ready-to-paste `WorkspaceImage` snippets): the hand-written
+`site/index.html` (page-specific CSS and JS inline, no build step; it
+fetches `catalog.json` at load) with the shared `site/site.css`,
+`site/theme.js` and `site/site.js` and its tracked assets
+`site/favicon.svg` and `site/img/`. Icons come from the dashboard-icons CDN (`icon:` slug).
+`site/api.html` (<https://xorhub.github.io/waas-workspace-images/api.html>)
+documents the registry API: the endpoints, the `catalog/v1` format, how
+WaaS consumes it and how a third party publishes its own registry. Both
+pages share `site/site.css` (design tokens, navbar, hero, footer),
+`site/theme.js` (pre-paint theme, loaded in `<head>`) and `site/site.js`
+(theme toggle). The format tables of `api.html` must list exactly the
+fields of `ci/schema/v1.schema.json`: after a schema sync adds or removes
+a field, document it there, `ci/tests/test_api_page.py` fails otherwise.
 
 `pages.yml` deploys it (manual, a `main` push touching its inputs, and
 called by `release.yml` after the catalog commit, which as a

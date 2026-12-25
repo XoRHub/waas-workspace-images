@@ -25,14 +25,19 @@ blocks, by the toolkit's compiler). Committed by CI only:
 `catalogs/<X.Y>/catalog.yaml` (release.yml) and
 `catalogs/<X.Y>/catalog-kasmweb.yaml` (catalog-kasmweb.yml), both
 through the Contents API. Built by CI, never committed: `site/` (all
-but the page and its static assets, `site/index.html`, `site/favicon.svg`,
+but the pages and their static assets, `site/index.html`, `site/api.html`,
+`site/site.css`, `site/theme.js`, `site/site.js`, `site/favicon.svg`,
 `site/img/`), the GitHub Pages artifact of `pages.yml` —
 `catalog.json`, the unified registry `ci/build_registry.py` derives
 from the per-minor catalogs (which stay the source, generated per
 minor, and stay the raw.githubusercontent contract of deployed charts).
-`site/index.html` is the hand-written browsable page over it (one file,
-inline CSS/JS, `fetch('catalog.json')`; `ci/tests/test_site.py` checks it
-statically). The
+`site/index.html` is the hand-written browsable page over it
+(`fetch('catalog.json')`) and `site/api.html` the API documentation; both
+share `site.css`, `theme.js` (pre-paint, in `<head>`) and `site.js`, and
+keep only their page-specific CSS/JS inline. `ci/tests/test_site.py`
+checks the pages statically; `ci/tests/test_api_page.py` fails when the
+format tables of `api.html` drift from `ci/schema/v1.schema.json`, so a
+schema sync that adds a field must also document it there. The
 per-image docs go to the CI job summary. There is no `version:` field
 anywhere: `images.yaml` `release:` is the minor, the git tag the patch.
 `release:` is maintained by `release-sync.yml`, which opens a bump PR
