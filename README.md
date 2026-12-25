@@ -19,6 +19,7 @@ shared/              files bind-mounted into several images (Firefox apt install
 images.yaml          layers, release minor, pinned cores, default archs, trivy gate
 catalogs/<X.Y>/      per waas minor: catalog.yaml (our images, by release.yml),
                      catalog-kasmweb.yaml (upstream kasmweb, by catalog-kasmweb.yml)
+site/                GitHub Pages: index.html committed, the rest built by `make registry`
 ci/                  catalog generators/validator, vendored waas schema, release/schema sync, tests
 examples/            WorkspaceTemplate and NetworkPolicy consuming an image
 HARDENING.md         app-specific gaps on top of the core's hardening contract
@@ -124,6 +125,33 @@ previous run has both; otherwise (a catalog with no `kasmvnc` yet, or a
 transient extraction failure) it is re-probed and re-extracted, same as
 an inconclusive probe being retried daily.
 
+### Unified registry (GitHub Pages)
+
+<https://xorhub.github.io/waas-workspace-images/catalog.json> is one
+machine-readable file (same `waas.xorhub.io/catalog/v1` format) holding
+the latest patch of every published minor of every image this repo
+builds (each minor's `catalog.yaml` keeps only its latest patch). It is
+derived, never a source: `ci/build_registry.py` merges the committed
+`catalogs/<M.m>/catalog.yaml` by `app` — entry fields from the newest
+minor that has the app, `versions[]` the union of every minor's
+`versions[]` and its own release (`waas: ">=M.m"`), deduplicated, newest
+first — and `ci/validate_catalog.py` checks it; an empty registry fails
+the build. An app that disappears from the latest minor stays listed so
+existing templates keep resolving, flagged `deprecated: true` on every
+version. `catalog-kasmweb.yaml`
+is not merged. The same site serves the vendored schema
+(`schema/v1.schema.json`) and mirrors `catalogs/<M.m>/*.yaml` at the
+raw layout; `make registry` builds it into `site/`.
+
+`pages.yml` deploys it (manual, a `main` push touching its inputs, and
+called by `release.yml` after the catalog commit, which as a
+`GITHUB_TOKEN` commit triggers no workflow itself), always from `main`.
+The per-minor files stay generated one per minor and the
+`raw.githubusercontent.com` paths stay the contract of already-deployed
+waas charts; the per-minor files and `catalog-kasmweb.yml` are untouched
+until a later cleanup. The daily kasm refresh does not redeploy Pages:
+the mirrored `catalog-kasmweb.yaml` catches up on the next deploy.
+
 ## Pipeline
 
 `build.yml` runs on every PR and `main` push, on the core toolkit's
@@ -156,7 +184,8 @@ this repo:
 `release.yml` promotes (never rebuilds): computes `X.Y.<n+1>`, retags
 the `g<sha>` images of the target `main` commit to `X.Y.n` + `X.Y` (+
 `latest` from the highest minor), signs them, generates + validates +
-commits the catalog, then creates the git tag and GitHub Release. Manual
+commits the catalog, then creates the git tag and GitHub Release
+(and, alongside, redeploys Pages; the tag does not wait for it). Manual
 dispatch targets the last green push build of `main` (a catalog commit
 made with `GITHUB_TOKEN` triggers no build, so `HEAD` may carry no
 images).
@@ -182,6 +211,7 @@ make lint                             # hadolint + shellcheck + actionlint (dock
 make test                             # catalog unit tests (uv)
 make catalog VERSION=0.4.0            # catalogs/0.4/catalog.yaml, schema-validated
 make kasm-catalog                     # catalogs/<X.Y>/catalog-kasmweb.yaml (no probe)
+make registry                         # site/ (Pages): catalog.json + schema + catalogs mirror
 ```
 
 The toolkit is read from a sibling checkout of `waas-core-images`

@@ -8,6 +8,7 @@
 #   make test                     # catalog unit tests (uv)
 #   make catalog VERSION=0.4.0    # catalogs/0.4/catalog.yaml, schema-validated
 #   make kasm-catalog             # catalogs/<X.Y>/catalog-kasmweb.yaml
+#   make registry                 # site/: the GitHub Pages artifact (pages.yml)
 #   make schema-sync              # re-vendor the waas catalog schema
 #
 # A variant built on a core pulls the ref pinned in images.yaml's
@@ -31,11 +32,12 @@ TOOLKIT  := $(WAAS_CORE_IMAGES_DIR)/.github/actions
 PIPELINE := uv run $(TOOLKIT)/pipeline/generate_pipeline.py
 
 # A parse-time guard, so it fires whatever the goal — except for the kasm
-# catalog, which needs none of the toolkit (Docker Hub, the mapping and
-# the vendored schema only). Without this exemption its CI job would have
-# to clone waas-core-images purely to get past this line.
+# catalog and the registry, which need none of the toolkit (Docker Hub,
+# the mapping, the committed catalogs and the vendored schema only).
+# Without this exemption their CI jobs (catalog-kasmweb.yml, pages.yml)
+# would have to clone waas-core-images purely to get past this line.
 GOALS := $(or $(MAKECMDGOALS),build)
-ifneq ($(filter-out kasm-catalog kasm-catalog-publish,$(GOALS)),)
+ifneq ($(filter-out kasm-catalog kasm-catalog-publish registry,$(GOALS)),)
 ifeq ($(wildcard $(TOOLKIT)/pipeline/generate_pipeline.py),)
 $(error core toolkit not found at $(TOOLKIT): clone git@github.com:XoRHub/waas-core-images.git next to this repo or set WAAS_CORE_IMAGES_DIR)
 endif
@@ -48,7 +50,7 @@ BASE_IMAGE = $$($(ENTRY) | jq -r --arg r '$(REGISTRY)' --arg c '$(CORE_REF)' \
 	'if .IMG_PARENT != "" then "\($$r)/\(.IMG_PARENT):dev" elif $$c != "" then $$c else .IMG_BASE_IMAGE end')
 
 .PHONY: build run smoke lint test catalog kasm-catalog kasm-catalog-publish \
-	schema-sync clean
+	registry schema-sync clean
 
 build:
 	docker build $(BUILD_FLAGS) --build-arg BASE_IMAGE=$(BASE_IMAGE) -t $(TAG) $$($(PIPELINE) --build-flags $(IMAGE))
@@ -101,6 +103,20 @@ kasm-catalog:
 # CI only: commit the regenerated file to main via the Contents API.
 kasm-catalog-publish: kasm-catalog
 	sh ci/commit_catalog.sh $(KASM_CATALOG) "chore(catalog): regenerate $(KASM_CATALOG)"
+
+# --- registry (GitHub Pages) ----------------------------------------------
+# site/ as pages.yml deploys it: catalog.json (the latest patch of every
+# published minor of every image, merged from the per-minor catalogs,
+# schema-validated), the
+# vendored schema, and catalogs/ mirrored at the raw.githubusercontent
+# layout. site/index.html is the only committed file in site/.
+registry:
+	rm -rf site/catalog.json site/schema site/catalogs
+	uv run ci/build_registry.py --output site/catalog.json
+	uv run ci/validate_catalog.py site/catalog.json
+	mkdir -p site/schema
+	cp ci/schema/v1.schema.json site/schema/
+	cp -R catalogs site/
 
 schema-sync:
 	sh ci/sync_schema.sh
