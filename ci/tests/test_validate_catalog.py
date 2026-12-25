@@ -79,6 +79,17 @@ class ValidateCatalog(unittest.TestCase):
         data["images"][0]["kasmvnc"] = {"version": "1.5.1", "bogus": True}
         self.assertTrue(vc.validate(data, SCHEMA))
 
+    def test_selkies_protocol_valid(self):
+        data = minimal()
+        data["images"][0]["protocols"] = ["selkies"]
+        data["images"][0]["recommended"] = {"env": [{"name": "X", "protocols": ["selkies"]}]}
+        self.assertEqual(vc.validate(data, SCHEMA), [])
+
+    def test_unknown_protocol_rejected(self):
+        data = minimal()
+        data["images"][0]["protocols"] = ["bogus"]
+        self.assertTrue(vc.validate(data, SCHEMA))
+
     def test_versions_valid(self):
         # The shape ci/generate_catalog.py emits: tag-only, waas lower bound.
         data = minimal()
