@@ -4,3 +4,6 @@
 Dockerfile.generated
 __pycache__/
 github-matrices.json
+# GitHub Pages artifact, built by `make registry`; only the index is a source.
+site/*
+!site/index.html

@@ -1,11 +1,12 @@
 # release — promote the g<sha> images of a main commit to X.Y.n (zero
 # build), publish catalogs/X.Y/catalog.yaml for it on main, then create
-# the git tag + GitHub Release. X.Y is images.yaml's `release:` (the waas
-# minor these images target); n is the next patch after the existing
-# vX.Y.* tags, 0 for the first release of a minor. `latest` moves only
-# when releasing the highest minor. Promotion happens here rather than
-# on a tag trigger: a tag pushed with GITHUB_TOKEN never fires another
-# workflow.
+# the git tag + GitHub Release; in parallel with the tag, redeploy the
+# Pages registry (pages.yml) from that catalog. X.Y is images.yaml's
+# `release:` (the waas minor these images target); n is the next patch
+# after the existing vX.Y.* tags, 0 for the first release of a minor.
+# `latest` moves only when releasing the highest minor. Promotion
+# happens here rather than on a tag trigger: a tag pushed with
+# GITHUB_TOKEN never fires another workflow.
 #
 # Triggers: manual; automatic after a green main build whose commit came
 # from a PR labelled `auto-release` (Renovate patch/digest updates
@@ -159,6 +160,17 @@ jobs:
           uv run ci/generate_catalog.py --version "${VERSION}" --history-dir .catalog-history/catalogs
           uv run ci/validate_catalog.py "${catalog}"
           sh ci/commit_catalog.sh "${catalog}" "chore(catalog): publish ${catalog} for v${VERSION}"
+
+  # Redeploy the Pages registry from the catalog just committed (that
+  # commit triggers no workflow). Not a dependency of `tag`: the registry
+  # is derived and redeployable by hand; the release is not blocked on it.
+  pages:
+    needs: catalog
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
 
   tag:
     needs: [version, catalog]

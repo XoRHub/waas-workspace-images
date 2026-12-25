@@ -24,7 +24,12 @@ directory). Generated, gitignored, never hand-edited:
 blocks, by the toolkit's compiler). Committed by CI only:
 `catalogs/<X.Y>/catalog.yaml` (release.yml) and
 `catalogs/<X.Y>/catalog-kasmweb.yaml` (catalog-kasmweb.yml), both
-through the Contents API. The
+through the Contents API. Built by CI, never committed: `site/` (all
+but `site/index.html`), the GitHub Pages artifact of `pages.yml` —
+`catalog.json`, the unified registry `ci/build_registry.py` derives
+from the per-minor catalogs (which stay the source, generated per
+minor, and stay the raw.githubusercontent contract of deployed charts).
+The
 per-image docs go to the CI job summary. There is no `version:` field
 anywhere: `images.yaml` `release:` is the minor, the git tag the patch.
 `release:` is maintained by `release-sync.yml`, which opens a bump PR
@@ -64,7 +69,8 @@ explicitly, and flag it if a change would:
   change it there; the change applies here on the next run, so a
   breaking one must land together with a matching change here.
 - Catalog tooling (`ci/generate_catalog.py`,
-  `ci/generate_kasm_catalog.py`, `ci/probe_kasm_hardening.sh`,
+  `ci/generate_kasm_catalog.py`, `ci/build_registry.py`,
+  `ci/probe_kasm_hardening.sh`,
   `ci/validate_catalog.py`, `ci/schema/`, `ci/sync_schema.sh`,
   `ci/commit_catalog.sh`) is workspace-only and lives here. waas owns
   the schema and reads catalogs; it does not produce any — don't move a
@@ -91,6 +97,7 @@ CORE_REF=waas-local/core-ubuntu-noble:dev make build IMAGE=<variant>
 CORE_REF=waas-local/core-ubuntu-noble:dev make smoke IMAGE=<variant>
 make catalog VERSION=<X.Y.n>                           # generate + schema-validate
 make kasm-catalog                                      # kasm catalog, no Docker probe
+make registry                                          # site/: Pages registry, schema-validated
 ```
 
 `CORE_REF` builds a variant on a locally modified core instead of the
