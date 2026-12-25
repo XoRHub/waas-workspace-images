@@ -8,5 +8,9 @@ github-matrices.json
 # assets are sources, everything else under site/ is generated.
 site/*
 !site/index.html
+!site/api.html
+!site/site.css
+!site/site.js
+!site/theme.js
 !site/favicon.svg
 !site/img/

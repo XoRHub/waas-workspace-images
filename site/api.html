@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaaS registry API</title>
+<meta name="description" content="Documentation of the WaaS image registry API: the static files it serves, the waas.xorhub.io/catalog/v1 format, how WaaS consumes it, how to query it and how to publish your own registry.">
+<meta name="color-scheme" content="light dark">
+<script src="theme.js"></script>
+<link rel="canonical" href="https://xorhub.github.io/waas-workspace-images/api.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<style>
+html{scroll-padding-top:16px}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.toc a{border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:13px}
+.toc a:hover{border-color:var(--accent);text-decoration:none}
+main{padding-bottom:34px}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px;min-width:0}
+.doc h2{margin:0 0 8px;font-size:20px;line-height:1.25;color:var(--fg)}
+.doc h3{margin:22px 0 6px;font-size:16px;color:var(--fg)}
+.doc p{margin:0 0 12px;max-width:80ch}
+.doc ul{margin:0 0 12px;padding-left:20px;max-width:80ch}
+.doc li{margin:3px 0}
+.doc pre{margin:0 0 14px}
+code{font:12.5px var(--mono)}
+a code{color:var(--accent-hover)}
+p code,li code{white-space:nowrap}
+p code,li code,td code,th code{background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+table.ref{width:100%;min-width:540px;border-collapse:collapse;font-size:13.5px;margin:0}
+table.ref th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.ref td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table[data-schema] td:nth-child(-n+3),table.ref td:first-child{white-space:nowrap}
+table.ref td:last-child{min-width:240px}
+table.ref tr:last-child td{border-bottom:0}
+.tw{margin:0 0 14px}
+.note{background:var(--accent-soft);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;margin:0 0 14px;max-width:80ch}
+.note p{margin:0}
+/* phones: one card per row, so the Meaning column needs no sideways scroll */
+@media(max-width:640px){
+table.ref,table.ref tbody,table.ref tr,table.ref td{display:block;min-width:0!important}
+table.ref thead{display:none}
+table.ref tr{padding:8px 0;border-bottom:1px solid var(--line)}
+table.ref tr:last-child{border-bottom:0}
+table.ref td{border:0;padding:1px 0;white-space:normal!important}
+table[data-schema] td:nth-child(2){color:var(--muted)}
+table[data-schema] td:nth-child(3)::before{content:"required: ";color:var(--muted)}
+p code,li code{white-space:normal;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap row">
+    <a class="brand" href="./" aria-label="WaaS image registry">
+      <img class="logo-light" src="img/logos/logo_light.png" alt="WaaS">
+      <img class="logo-dark" src="img/logos/logo_dark.png" alt="WaaS">
+      <span class="sep" aria-hidden="true"></span><span class="sub">Image registry</span>
+    </a>
+    <nav class="links" aria-label="Resources">
+      <a class="opt" href="./">Registry</a>
+      <a href="api.html" aria-current="page">API</a>
+      <a href="#publish">Publish yours</a>
+      <a class="opt" href="catalog.json">catalog.json</a>
+      <a class="opt" href="https://xorhub.github.io/website/" rel="noopener">Documentation</a>
+      <a href="https://github.com/XoRHub/waas-workspace-images" rel="noopener">GitHub</a>
+      <button type="button" id="theme" aria-label="Dark theme" aria-pressed="false">Theme</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Registry API</h1>
+    <p>The WaaS image registry is a set of static files: no server, no account, no token. This page describes what it serves, the format, how WaaS reads it, and how to publish a registry of your own.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#overview">Overview</a>
+      <a href="#format">Format</a>
+      <a href="#waas">Use in WaaS</a>
+      <a href="#query">Query it</a>
+      <a href="#publish">Publish your own</a>
+      <a href="#stability">Stability</a>
+    </nav>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="doc" id="overview" aria-labelledby="overview-h">
+    <h2 id="overview-h">Overview</h2>
+    <p>Everything is a plain file served over HTTPS by GitHub Pages, at a stable URL: <code>https://xorhub.github.io/waas-workspace-images/</code>. There is no authentication. Every response carries <code>access-control-allow-origin: *</code> (browsers can fetch it from any origin) and <code>cache-control: max-age=600</code>, so a change is visible within about 10 minutes.</p>
+    <div class="tw" role="region" aria-label="Endpoints" tabindex="0">
+      <table class="ref">
+        <thead><tr><th scope="col">Path</th><th scope="col">Content</th></tr></thead>
+        <tbody>
+          <tr><td><a href="catalog.json"><code>/catalog.json</code></a></td><td>The unified registry: the latest patch of every published minor of every image, as <code>versions[]</code> of one entry per app. This is the file to read.</td></tr>
+          <tr><td><a href="schema/v1.schema.json"><code>/schema/v1.schema.json</code></a></td><td>The JSON Schema of the format (draft 2020-12, see its <code>$schema</code>), the same one that checks this registry at build time.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The same format is what a third party publishes for its own images (<a href="#publish">below</a>).</p>
+  </section>
+
+  <section class="doc" id="format" aria-labelledby="format-h">
+    <h2 id="format-h">Format: <code>waas.xorhub.io/catalog/v1</code></h2>
+    <p>A catalog is one JSON or YAML document (JSON is YAML for WaaS' parser). Unknown keys are rejected by the schema, so a producer only emits the fields below. Every field except <code>apiVersion</code> is a display or prefill hint: WaaS never enforces any of them, and a wrong <code>apiVersion</code> is a sync error.</p>
+    <div class="note"><p><strong>WaaS 0.9 or later.</strong> <code>versions[]</code>, the Version select, the compatibility flags, <code>deprecated</code>, the <code>name</code>, <code>homepage</code> and <code>updated</code> header fields and the chart reading <code>catalog.json</code> by default need WaaS 0.9 or later. Older platforms ignore the fields they do not know and read only each entry's default <code>image</code>; WaaS 0.8 charts use their own bundled default.</p></div>
+
+    <h3>File</h3>
+    <div class="tw" role="region" aria-label="File fields" tabindex="0">
+      <table class="ref" data-schema="File">
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>apiVersion</code></td><td>string: waas.xorhub.io/catalog/v1</td><td>yes</td><td>Exactly <code>waas.xorhub.io/catalog/v1</code>. Anything else is a sync error.</td></tr>
+          <tr><td><code>name</code></td><td>string</td><td>no</td><td>Human-facing name of the catalog.</td></tr>
+          <tr><td><code>homepage</code></td><td>string</td><td>no</td><td>URL of a page describing the catalog.</td></tr>
+          <tr><td><code>updated</code></td><td>string</td><td>no</td><td>When the file was generated (RFC 3339 timestamp).</td></tr>
+          <tr><td><code>images</code></td><td>array of Entry</td><td>no</td><td>The published entries, one per image (or per app with several versions).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Entry (an element of <code>images</code>)</h3>
+    <div class="tw" role="region" aria-label="Entry fields" tabindex="0">
+      <table class="ref" data-schema="Entry">
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>image</code></td><td>string</td><td>yes</td><td>The exact image reference (digest recommended). It is the <em>default</em> version of the entry, the newest stable one, and the only reference a consumer predating <code>versions</code> reads.</td></tr>
+          <tr><td><code>os</code></td><td>string: linux, windows</td><td>no</td><td>Operating-system family. Empty means linux.</td></tr>
+          <tr><td><code>app</code></td><td>string</td><td>no</td><td>Logical grouping slug, for example <code>firefox</code>.</td></tr>
+          <tr><td><code>version</code></td><td>string</td><td>no</td><td>Human-facing version of the entry.</td></tr>
+          <tr><td><code>icon</code></td><td>string</td><td>no</td><td>A <a href="https://github.com/homarr-labs/dashboard-icons" rel="noopener">dashboard-icons</a> slug (<code>firefox</code>) or an absolute https URL.</td></tr>
+          <tr><td><code>displayName</code></td><td>string</td><td>no</td><td>Human-facing name. Empty falls back to <code>app</code>.</td></tr>
+          <tr><td><code>description</code></td><td>string</td><td>no</td><td>Full description, a prefill hint for the template form.</td></tr>
+          <tr><td><code>profile</code></td><td>string: hardened, normal</td><td>no</td><td>A display badge. Empty shows none.</td></tr>
+          <tr><td><code>architectures</code></td><td>array of string: amd64, arm64</td><td>no</td><td>Architectures this exact image is published for. Empty means unknown.</td></tr>
+          <tr><td><code>recommended</code></td><td>Recommendation</td><td>no</td><td>Optional deployment prefill (see below).</td></tr>
+          <tr><td><code>categories</code></td><td>array of string</td><td>no</td><td>Free-form grouping tags, for example <code>browser</code>. Not read by WaaS today.</td></tr>
+          <tr><td><code>protocols</code></td><td>array of string: vnc, rdp</td><td>no</td><td>Protocols the image serves. Not read by WaaS today: see <code>recommended.env[].protocols</code>.</td></tr>
+          <tr><td><code>versions</code></td><td>array of Version</td><td>no</td><td>Every published version of the image, the default one included. Absent means a single-version entry described by <code>image</code> and <code>version</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Version (an element of <code>versions</code>)</h3>
+    <p>Every version row takes the display fields of its entry (<code>os</code>, <code>app</code>, <code>icon</code>, <code>displayName</code>, <code>description</code>, <code>profile</code>, <code>recommended</code>) and, unless it lists its own, the entry's <code>architectures</code>.</p>
+    <div class="tw" role="region" aria-label="Version fields" tabindex="0">
+      <table class="ref" data-schema="Version">
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>version</code></td><td>string</td><td>yes</td><td>Human-facing version, for example <code>1.2.0</code>.</td></tr>
+          <tr><td><code>image</code></td><td>string</td><td>yes</td><td>Exact image reference of this version (digest recommended).</td></tr>
+          <tr><td><code>digest</code></td><td>string</td><td>no</td><td>Image digest (<code>sha256:...</code>), informational.</td></tr>
+          <tr><td><code>waas</code></td><td>string</td><td>no</td><td>Range of WaaS versions this image is known to work with (see below). Empty means unknown.</td></tr>
+          <tr><td><code>channel</code></td><td>string: stable, edge</td><td>no</td><td><code>edge</code> marks a pre-release. Empty means stable.</td></tr>
+          <tr><td><code>releasedAt</code></td><td>string</td><td>no</td><td>Release date (RFC 3339 date, for example <code>2026-12-24</code>).</td></tr>
+          <tr><td><code>deprecated</code></td><td>boolean</td><td>no</td><td>Flags a version that should no longer be picked for new templates.</td></tr>
+          <tr><td><code>architectures</code></td><td>array of string: amd64, arm64</td><td>no</td><td>Architectures of this version. Overrides the entry's list.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Rules worth knowing</h3>
+    <ul>
+      <li><strong>Default image.</strong> When <code>versions</code> is present, the entry's <code>image</code> must be one of the <code>versions[].image</code>. WaaS tolerates a file that breaks it (it adds the missing row), but this repository's CI rejects it, and so should yours.</li>
+      <li><strong><code>waas</code> ranges.</strong> Space-separated comparators that must all hold: <code>&gt;=</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&lt;</code>, <code>=</code> (a bare version means <code>=</code>), each followed by <code>MAJOR.MINOR[.PATCH]</code>, for example <code>&gt;=0.8 &lt;1.0</code>. Nothing else exists (no <code>~</code>, <code>^</code>, <code>||</code>, wildcards). A missing patch counts as 0, so <code>=0.9</code> matches only 0.9.0; write <code>&gt;=0.9 &lt;0.10</code> for any 0.9.x.</li>
+      <li><strong>Lower bound only, on purpose.</strong> This registry publishes <code>&gt;=M.m</code>: whether a later WaaS still works is unknown, so it does not claim otherwise. Add an upper bound only when you know the image breaks, since WaaS then flags it incompatible on newer platforms. An empty or unparseable range means unknown, never incompatible.</li>
+      <li><strong><code>deprecated</code> and <code>channel</code>.</strong> They only mark a version in the picker; a deprecated or <code>edge</code> version stays selectable.</li>
+      <li><strong>Digest.</strong> Put <code>@sha256:...</code> on the references (or immutable tags, see <a href="#publish">Publish</a>) so a version always means the same bytes.</li>
+      <li><strong><code>profile</code> and <code>recommended</code>.</strong> Optional prefill hints for the admin template form, applied only on an explicit action and never enforced.</li>
+    </ul>
+
+    <h3>Recommendation (<code>recommended</code>)</h3>
+    <p>Kubernetes-shaped hints. <code>podSecurityContext</code> and <code>securityContext</code> follow the Kubernetes types of the same name, whose full structure is in the <a href="schema/v1.schema.json">JSON Schema</a>. WaaS infers the protocols of an image from <code>env[].protocols</code>.</p>
+    <div class="tw" role="region" aria-label="Recommendation fields" tabindex="0">
+      <table class="ref" data-schema="Recommendation">
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>podSecurityContext</code></td><td>PodSecurityContext</td><td>no</td><td>Pod-level security context to offer, for example <code>runAsUser</code>, <code>runAsNonRoot</code>.</td></tr>
+          <tr><td><code>securityContext</code></td><td>SecurityContext</td><td>no</td><td>Container-level security context to offer, for example <code>readOnlyRootFilesystem</code>, <code>capabilities.drop</code>.</td></tr>
+          <tr><td><code>volumes</code></td><td>array of RecommendedVolume</td><td>no</td><td>Plain <code>emptyDir</code> mounts at a fixed path, for example <code>/tmp</code> next to a read-only root.</td></tr>
+          <tr><td><code>env</code></td><td>array of EnvHint</td><td>no</td><td>Environment variables the image understands, with a description and an optional default.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Volume (an element of <code>recommended.volumes</code>)</h3>
+    <div class="tw" role="region" aria-label="Volume fields" tabindex="0">
+      <table class="ref" data-schema="RecommendedVolume">
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>name</code></td><td>string</td><td>yes</td><td>Name of the volume.</td></tr>
+          <tr><td><code>mountPath</code></td><td>string</td><td>yes</td><td>Path the volume is mounted at, for example <code>/tmp</code>.</td></tr>
+          <tr><td><code>readOnly</code></td><td>boolean</td><td>no</td><td>Mount the volume read-only.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Environment variable (an element of <code>recommended.env</code>)</h3>
+    <div class="tw" role="region" aria-label="Environment variable fields" tabindex="0">
+      <table class="ref" data-schema="EnvHint">
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>name</code></td><td>string</td><td>yes</td><td>Name of the environment variable.</td></tr>
+          <tr><td><code>description</code></td><td>string</td><td>no</td><td>What the variable does.</td></tr>
+          <tr><td><code>protocols</code></td><td>array of string: vnc, rdp</td><td>no</td><td>Protocols this variable applies to. WaaS uses it to infer the protocols of the image.</td></tr>
+          <tr><td><code>requires</code></td><td>array of string</td><td>no</td><td>Names of other variables this one depends on.</td></tr>
+          <tr><td><code>default</code></td><td>string</td><td>no</td><td>Default value offered in the template form.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="doc" id="waas" aria-labelledby="waas-h">
+    <h2 id="waas-h">How WaaS consumes it</h2>
+    <p>A <code>WorkspaceImage</code> with a <code>spec.registry</code> can point at a catalog. From WaaS 0.9 the chart does this by default for this registry; for a registry of your own, define the object yourself (the example uses the ACME registry of <a href="#publish">the publishing section</a>):</p>
+<pre tabindex="0"><code>apiVersion: waas.xorhub.io/v1alpha2
+kind: WorkspaceImage
+metadata:
+  name: acme-images
+spec:
+  displayName: ACME images
+  registry: ghcr.io/acme/waas-images
+  tagPolicy: tag
+  protocols: [vnc]
+  catalog:
+    from:
+      url: https://acme.github.io/waas-images/catalog.json</code></pre>
+    <p>On an air-gapped cluster, put the file in a ConfigMap and name the key (a ConfigMap source defaults to <code>catalog.yaml</code>):</p>
+<pre tabindex="0"><code>curl -fsSL https://acme.github.io/waas-images/catalog.json -o catalog.json
+kubectl -n &lt;platform-namespace&gt; create configmap acme-images-catalog --from-file=catalog.json
+
+# in the WorkspaceImage
+catalog:
+  from:
+    configMapKeyRef: { name: acme-images-catalog, key: catalog.json }</code></pre>
+    <p>To change the URL of the WaaS chart's own bootstrap catalog, use <code>catalogs.waasImages.catalogURL</code>; set <code>catalogs.waasImages.enabled: false</code> before defining your own object in its place (required for the ConfigMap variant of WaaS's own registry).</p>
+    <ul>
+      <li><strong>Sync.</strong> The api-server fetches the file at startup, on a change of source, then every 6 hours by default (<code>apiServer.catalogSyncInterval</code>). A failed sync keeps the previous rows and only records the error in <code>status.catalog.lastSyncError</code>: a registry outage never empties the picker or blocks a workspace.</li>
+      <li><strong>Rows.</strong> One row per version, each inheriting the entry's display fields. The picker groups the rows of an entry by its default <code>image</code> and offers a <strong>Version</strong> select.</li>
+      <li><strong>Hints, not rules.</strong> Compatibility flags, <code>deprecated</code>, <code>channel</code>, <code>profile</code> and <code>recommended</code> only inform whoever picks an image. Approval is decided by the <code>WorkspaceImage</code> (<code>registry</code>, <code>tagPolicy</code>), never by the catalog.</li>
+      <li><strong>Egress.</strong> The host is <code>xorhub.github.io</code>; a site with an egress allowlist must allow it.</li>
+    </ul>
+  </section>
+
+  <section class="doc" id="query" aria-labelledby="query-h">
+    <h2 id="query-h">Query it</h2>
+    <p>It is one JSON file: any HTTP client works.</p>
+    <h3>curl and jq</h3>
+    <p>Every app and its default image:</p>
+<pre tabindex="0"><code>curl -fsSL https://xorhub.github.io/waas-workspace-images/catalog.json \
+  | jq -r '.images[] | "\(.app)\t\(.image)"'</code></pre>
+    <p>All versions of one app:</p>
+<pre tabindex="0"><code>curl -fsSL https://xorhub.github.io/waas-workspace-images/catalog.json \
+  | jq -r '.images[] | select(.app == "firefox") | .versions[] | [.version, .waas, .image] | @tsv'</code></pre>
+    <p>Only the versions usable on a WaaS minor (here 0.7). Ranges are strings such as <code>&gt;=0.8</code>; this filter only understands the <code>&gt;=M.m</code> form this registry publishes, the Python example below handles every comparator:</p>
+<pre tabindex="0"><code>curl -fsSL https://xorhub.github.io/waas-workspace-images/catalog.json \
+  | jq -r --arg waas 0.7 '
+      def minor: split(".") | map(tonumber);
+      .images[] | select(.app == "firefox") | .versions[]
+      | select((.waas // "") == "" or (.waas | ltrimstr(">=") | minor) &lt;= ($waas | minor))
+      | [.version, .waas, .image] | @tsv'</code></pre>
+    <h3>Browser (fetch)</h3>
+    <p>CORS is open, so a page on any origin can read it:</p>
+<pre tabindex="0"><code>const url = "https://xorhub.github.io/waas-workspace-images/catalog.json";
+const registry = await (await fetch(url)).json();
+for (const e of registry.images) console.log(e.app, e.image);</code></pre>
+    <h3>Python (standard library)</h3>
+    <p>With a complete evaluation of a <code>waas</code> range; <code>None</code> means unknown, which WaaS never treats as incompatible:</p>
+<pre tabindex="0"><code>import json
+import operator
+import re
+import urllib.request
+
+URL = "https://xorhub.github.io/waas-workspace-images/catalog.json"
+OPS = {"&gt;=": operator.ge, "&gt;": operator.gt, "&lt;=": operator.le,
+       "&lt;": operator.lt, "=": operator.eq, "": operator.eq}
+
+
+def ver(s):  # "v0.9" -> (0, 9, 0)
+    return tuple(map(int, (s.lstrip("v").split(".") + ["0", "0"])[:3]))
+
+
+def compatible(rng, waas):
+    toks = rng.split()
+    ms = [re.fullmatch(r"(&gt;=|&lt;=|&gt;|&lt;|=)?(v?\d+\.\d+(?:\.\d+)?)", t) for t in toks]
+    if not toks or not all(ms):
+        return None
+    return all(OPS[m[1] or ""](ver(waas), ver(m[2])) for m in ms)
+
+
+registry = json.load(urllib.request.urlopen(URL))
+for e in registry["images"]:
+    if e["app"] == "firefox":
+        for v in e["versions"]:
+            print(v["version"], v.get("waas"), compatible(v.get("waas", ""), "0.7"))</code></pre>
+  </section>
+
+  <section class="doc" id="publish" aria-labelledby="publish-h">
+    <h2 id="publish-h">Publish your own registry</h2>
+    <p>Any HTTPS host can serve a catalog; WaaS needs nothing but the file.</p>
+    <h3>1. The smallest valid file</h3>
+<pre tabindex="0"><code>{
+  "apiVersion": "waas.xorhub.io/catalog/v1",
+  "images": [{ "image": "ghcr.io/acme/waas-images/firefox:1.0.0" }]
+}</code></pre>
+    <h3>2. Add versions</h3>
+    <p>List every version you want pickable in <code>versions[]</code>, newest first, with the <code>waas</code> range each was built for. The entry's <code>image</code> is the default and must appear among them:</p>
+<pre tabindex="0"><code>{
+  "apiVersion": "waas.xorhub.io/catalog/v1",
+  "name": "ACME workspace images",
+  "images": [{
+    "app": "firefox",
+    "displayName": "Firefox",
+    "image": "ghcr.io/acme/waas-images/firefox:1.1.0",
+    "versions": [
+      { "version": "1.1.0", "image": "ghcr.io/acme/waas-images/firefox:1.1.0", "waas": "&gt;=0.8" },
+      { "version": "1.0.0", "image": "ghcr.io/acme/waas-images/firefox:1.0.0", "waas": "&gt;=0.7" }
+    ]
+  }]
+}</code></pre>
+    <h3>3. Validate it</h3>
+    <p>Check it against the published schema (one command, nothing to install but <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a>; it fetches the schema from this site):</p>
+<pre tabindex="0"><code>uvx check-jsonschema \
+  --schemafile https://xorhub.github.io/waas-workspace-images/schema/v1.schema.json \
+  catalog.json</code></pre>
+    <p>A valid file prints <code>ok -- validation done</code>. A broken one lists each violation and exits 1, for example an unknown field, a missing <code>image</code> or a wrong <code>apiVersion</code>:</p>
+<pre tabindex="0"><code>Schema validation errors were encountered.
+  broken.json::$.apiVersion: 'waas.xorhub.io/catalog/v2' is not one of ['waas.xorhub.io/catalog/v1']
+  broken.json::$.images[0]: Additional properties are not allowed ('chanel' was unexpected)
+  broken.json::$.images[0]: 'image' is a required property</code></pre>
+    <p>The schema cannot express the default-image rule; check yourself that each entry's <code>image</code> is among its <code>versions[].image</code>.</p>
+    <h3>4. Host it</h3>
+    <p>Publish the file anywhere reachable over HTTPS: an object store, a web server, or GitHub Pages (commit <code>catalog.json</code> to a repository, enable Pages on the branch or deploy it with a workflow, and the URL is <code>https://&lt;owner&gt;.github.io/&lt;repo&gt;/catalog.json</code>). CORS only matters if a browser must read it; WaaS itself fetches it server-side. Keep the URL stable.</p>
+    <h3>5. Point WaaS at it</h3>
+<pre tabindex="0"><code>apiVersion: waas.xorhub.io/v1alpha2
+kind: WorkspaceImage
+metadata:
+  name: acme-images
+spec:
+  displayName: ACME images
+  registry: ghcr.io/acme/waas-images
+  tagPolicy: tag
+  protocols: [vnc]
+  catalog:
+    from:
+      url: https://acme.github.io/waas-images/catalog.json</code></pre>
+    <p><code>registry</code> is the prefix your images live under: it is what approves them, the catalog only describes them. <code>tagPolicy</code> is <code>tag</code> (a fixed tag; <code>latest</code> and tag-less references are rejected, the default), <code>digest</code> (the reference must carry <code>@sha256:...</code>, recommended for images pinned by digest) or <code>any</code>.</p>
+    <div class="note"><p><strong>Good practice.</strong> Pin by digest or by an immutable tag (a version tag you never move), so a listed version always means the same image. Keep older versions listed: existing templates reference them and keep resolving.</p></div>
+    <p>Limits applied silently: at most 64 versions per entry, a repeated <code>image</code> anywhere in the file keeps only its first occurrence, 8 MiB per file, and descriptions are cut at 2 KB.</p>
+  </section>
+
+  <section class="doc" id="stability" aria-labelledby="stability-h">
+    <h2 id="stability-h">Stability and sources</h2>
+    <ul>
+      <li><strong>Additive only.</strong> <code>apiVersion</code> <code>v1</code> is stable: fields are only ever added, never renamed, retyped or removed, and new ones are optional. A breaking change would be <code>v2</code> with its own schema file, <code>v2.schema.json</code>, next to this one.</li>
+      <li><strong>Source of the schema.</strong> The format is defined in <a href="https://github.com/XoRHub/waas/tree/main/shared/catalog" rel="noopener">XoRHub/waas</a> (<code>shared/catalog</code>); the schema here is vendored from it and re-synced by <code>ci/sync_schema.sh</code>.</li>
+      <li><strong>More.</strong> The WaaS documentation: <a href="https://xorhub.github.io/website/images" rel="noopener">images</a> and the <a href="https://xorhub.github.io/website/reference/crds/workspaceimage" rel="noopener"><code>WorkspaceImage</code> reference</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>WaaS registry API</span>
+    <span><a href="./">Registry</a> · <a href="catalog.json">catalog.json</a> · <a href="schema/v1.schema.json">schema</a> · <a href="https://github.com/XoRHub/waas-workspace-images" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
