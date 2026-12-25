@@ -19,7 +19,7 @@ shared/              files bind-mounted into several images (Firefox apt install
 images.yaml          layers, release minor, pinned cores, default archs, trivy gate
 catalogs/<X.Y>/      per waas minor: catalog.yaml (our images, by release.yml),
                      catalog-kasmweb.yaml (upstream kasmweb, by catalog-kasmweb.yml)
-site/                GitHub Pages: index.html committed, the rest built by `make registry`
+site/                GitHub Pages: index.html, favicon.svg, img/ committed; the rest built by `make registry`
 ci/                  catalog generators/validator, vendored waas schema, release/schema sync, tests
 examples/            WorkspaceTemplate and NetworkPolicy consuming an image
 HARDENING.md         app-specific gaps on top of the core's hardening contract
@@ -141,7 +141,13 @@ existing templates keep resolving, flagged `deprecated: true` on every
 version. `catalog-kasmweb.yaml`
 is not merged. The same site serves the vendored schema
 (`schema/v1.schema.json`) and mirrors `catalogs/<M.m>/*.yaml` at the
-raw layout; `make registry` builds it into `site/`.
+raw layout; `make registry` builds it into `site/`. The root
+<https://xorhub.github.io/waas-workspace-images/> is a browsable page over
+that `catalog.json` (search, filters, per-app versions with copyable image
+references, ready-to-paste `WorkspaceImage` snippets): one self-contained
+`site/index.html` (inline CSS and JS, no build step; it fetches
+`catalog.json` at load) with its tracked assets `site/favicon.svg` and
+`site/img/`. Icons come from the dashboard-icons CDN (`icon:` slug).
 
 `pages.yml` deploys it (manual, a `main` push touching its inputs, and
 called by `release.yml` after the catalog commit, which as a

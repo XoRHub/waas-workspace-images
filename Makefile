@@ -109,7 +109,8 @@ kasm-catalog-publish: kasm-catalog
 # published minor of every image, merged from the per-minor catalogs,
 # schema-validated), the
 # vendored schema, and catalogs/ mirrored at the raw.githubusercontent
-# layout. site/index.html is the only committed file in site/.
+# layout. The committed files of site/ (index.html, favicon.svg, img/) are
+# the browsable page and are never removed here.
 registry:
 	rm -rf site/catalog.json site/schema site/catalogs
 	uv run ci/build_registry.py --output site/catalog.json

@@ -1,13 +1,366 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WaaS workspace images</title>
-<h1>WaaS workspace images</h1>
-<ul>
-  <li><a href="catalog.json">catalog.json</a> — the latest patch of every published minor of every image (waas.xorhub.io/catalog/v1)</li>
-  <li><a href="schema/v1.schema.json">schema/v1.schema.json</a> — the catalog JSON Schema</li>
-  <li><a href="https://github.com/XoRHub/waas-workspace-images">Source</a> — per-minor catalogs under <code>catalogs/&lt;M.m&gt;/</code></li>
-</ul>
-<p>A browsable catalogue is coming.</p>
+<title>WaaS image registry</title>
+<meta name="description" content="Browse the desktop and app images published by XorHub for WaaS workspaces: latest patch of every minor, with the WaaS version each was built for.">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="canonical" href="https://xorhub.github.io/waas-workspace-images/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f1f5f9; --surface:#ffffff; --surface2:#f8fafc; --fg:#0f172a; --text:#334155; --muted:#5b6b81; --faint:#94a3b8;
+  --line:#e2e8f0; --line2:#cbd5e1; --accent:#2563eb; --accent-hover:#1d4ed8; --accent-soft:#eff6ff;
+  --ok-bg:#dcfce7; --ok-fg:#15803d; --amber-bg:#fef3c7; --amber-fg:#92400e; --bad-bg:#fee2e2; --bad-fg:#b91c1c;
+  --code-bg:#0f172a; --code-fg:#e2e8f0; --shadow:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.06);
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#020617; --surface:#0f172a; --surface2:#1e293b; --fg:#f8fafc; --text:#dbe4f0; --muted:#94a3b8; --faint:#64748b;
+  --line:#1e293b; --line2:#334155; --accent:#3b82f6; --accent-hover:#60a5fa; --accent-soft:#172554;
+  --ok-bg:#14532d; --ok-fg:#86efac; --amber-bg:#78350f; --amber-fg:#fcd34d; --bad-bg:#7f1d1d; --bad-fg:#fca5a5;
+  --code-bg:#050a14; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#020617; --surface:#0f172a; --surface2:#1e293b; --fg:#f8fafc; --text:#dbe4f0; --muted:#94a3b8; --faint:#64748b;
+  --line:#1e293b; --line2:#334155; --accent:#3b82f6; --accent-hover:#60a5fa; --accent-soft:#172554;
+  --ok-bg:#14532d; --ok-fg:#86efac; --amber-bg:#78350f; --amber-fg:#fcd34d; --bad-bg:#7f1d1d; --bad-fg:#fca5a5;
+  --code-bg:#050a14; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}
+*{box-sizing:border-box}
+:root[data-theme="light"]{color-scheme:light}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html{scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* navbar: the website's layout (wordmark left, links right), the portal's slate surfaces */
+.nav{background:var(--surface);border-bottom:1px solid var(--line)}
+.nav .row{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{height:42px;width:auto;display:block}
+.brand .sep{width:1px;height:24px;background:var(--line2)}
+.brand .sub{font-weight:600;color:var(--fg);white-space:nowrap}
+.brand .logo-dark{display:none}
+:root[data-theme="dark"] .logo-light{display:none}
+:root[data-theme="dark"] .logo-dark{display:block}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .logo-light{display:none}
+  :root:not([data-theme="light"]) .logo-dark{display:block}}
+.links{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.links a,.links button{color:var(--text);background:none;border:0;border-radius:6px;padding:7px 11px;font-size:14px;font-weight:500;cursor:pointer}
+.links a:hover,.links button:hover{background:var(--surface2);color:var(--accent);text-decoration:none}
+/* hero */
+.hero{padding:30px 0 22px}
+.hero h1{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--fg)}
+.hero p{margin:8px 0 0;color:var(--muted);max-width:64ch}
+.stats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:108px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:22px;line-height:1.15;color:var(--accent)}
+.stat span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+/* toolbar */
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.bar .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;border:1px solid var(--line2);background:var(--surface);border-radius:10px;padding:9px 12px 9px 36px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--faint)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .chip[aria-pressed=true]{background:#2563eb;border-color:#2563eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed=true]{background:#2563eb;border-color:#2563eb}}
+.sel{border:1px solid var(--line2);background:var(--surface);border-radius:10px;padding:8px 10px;font-size:13px}
+.count{font-size:13px;color:var(--muted);margin:14px 0 10px}
+/* grid + cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-bottom:28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.card.dep .ico{opacity:.6}
+.head{display:flex;gap:12px;align-items:center;min-width:0}
+.ico{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);overflow:hidden;font-weight:700;color:#fff}
+.ico img{width:28px;height:28px;object-fit:contain}
+.ttl{min-width:0}
+.ttl h3{margin:0;font-size:16px;line-height:1.25;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttl code{font:12px var(--mono);color:var(--muted)}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.b{font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.b.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
+.b.amber{background:var(--amber-bg);color:var(--amber-fg);border-color:transparent}
+.b.bad{background:var(--bad-bg);color:var(--bad-fg);border-color:transparent}
+.desc{margin:0;font-size:13.5px;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.img{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;min-width:0}
+.img code{font:12px var(--mono);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;direction:rtl;text-align:left}
+.cp{flex:none;border:1px solid var(--line2);background:var(--surface);border-radius:7px;padding:3px 9px;font-size:12px;cursor:pointer}
+.cp:hover{border-color:var(--accent);color:var(--accent)}
+.cp.done{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
+.vers{display:flex;gap:5px;flex-wrap:wrap}
+.v{font:12px var(--mono);border:1px solid var(--line2);border-radius:6px;padding:2px 7px;background:var(--surface);cursor:default}
+.v.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hover)}
+details.all summary{cursor:pointer;font-size:13px;color:var(--accent);list-style:none}
+details.all summary::-webkit-details-marker{display:none}
+details.all summary::before{content:"▸ ";}
+details.all[open] summary::before{content:"▾ ";}
+table.vt{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+table.vt th{text-align:left;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+table.vt td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.vt tr:last-child td{border-bottom:0}
+table.vt td.m{font-family:var(--mono)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+/* use panel */
+.use{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:6px 0 34px}
+.use h2{margin:0 0 4px;font-size:18px;color:var(--fg)}
+.use p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:12px 14px;overflow-x:auto;font:12.5px/1.6 var(--mono);position:relative}
+.prewrap{position:relative}
+.prewrap .cp{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);color:#e2e8f0;border-color:rgba(255,255,255,.25)}
+footer{background:#0f172a;color:#94a3b8;padding:22px 0 30px;font-size:13px;border-top:1px solid #1e293b}
+footer a{color:#cbd5e1}
+footer .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.err{grid-column:1/-1;padding:30px;text-align:center;color:var(--bad-fg)}
+.tw{overflow-x:auto}
+noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:860px){.links{flex-wrap:nowrap;gap:0}.links a,.links button{padding:7px 6px;font-size:13px;white-space:nowrap}.links a.opt{display:none}.nav .row{gap:8px}}
+@media(max-width:640px){.hero h1{font-size:23px}.brand .sep,.brand .sub{display:none}.brand img{height:32px}.bar{position:static}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap row">
+    <a class="brand" href="./" aria-label="WaaS image registry">
+      <img class="logo-light" src="img/logos/logo_light.png" alt="WaaS">
+      <img class="logo-dark" src="img/logos/logo_dark.png" alt="WaaS">
+      <span class="sep" aria-hidden="true"></span><span class="sub">Image registry</span>
+    </a>
+    <nav class="links" aria-label="Resources">
+      <a class="opt" href="https://xorhub.github.io/website/" rel="noopener">Documentation</a>
+      <a href="#use">Use it in WaaS</a>
+      <a class="opt" href="catalog.json">catalog.json</a>
+      <a href="https://github.com/XoRHub/waas-workspace-images" rel="noopener">GitHub</a>
+      <button type="button" id="theme" aria-label="Dark theme" aria-pressed="false">Theme</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Images for WaaS workspaces</h1>
+    <p>Desktop and app images published by XorHub, the latest patch of every minor, with the WaaS version each one was built for.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="bar" role="search">
+  <div class="wrap">
+    <div class="row">
+      <label class="search">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 3.4 9.8l3.15 3.15a.75.75 0 1 0 1.06-1.06l-3.15-3.15A5.5 5.5 0 0 0 9 3.5ZM5 9a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z" clip-rule="evenodd"/></svg>
+        <input id="q" type="search" placeholder="Search by name, app, description or image" aria-label="Search images" autocomplete="off">
+      </label>
+      <div class="chips" role="group" aria-label="Filters" id="chips"></div>
+      <select class="sel" id="sort" aria-label="Sort">
+        <option value="name">Sort: name</option>
+        <option value="newest">Sort: newest version</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <noscript><p>This page needs JavaScript; the data is at <a href="catalog.json">catalog.json</a>.</p></noscript>
+  <p class="count" id="count" aria-live="polite"></p>
+  <h2 class="sr">Images</h2>
+  <div class="grid" id="grid"></div>
+
+  <section class="use" id="use">
+    <h2>Use it in WaaS</h2>
+    <p>Point a <code>WorkspaceImage</code> at this registry, or read the file directly. The format is <code>waas.xorhub.io/catalog/v1</code>, described by the <a href="schema/v1.schema.json">JSON Schema</a>.</p>
+    <div class="tabs" role="group" aria-label="Snippet" id="usetabs"></div>
+    <div class="prewrap"><pre id="usecode"></pre><button class="cp" type="button" id="usecopy">Copy</button></div>
+  </section>
+</main>
+
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+
+<footer>
+  <div class="wrap row">
+    <span id="updated"></span>
+    <span><a href="catalog.json">catalog.json</a> · <a href="schema/v1.schema.json">schema</a> · <a href="https://github.com/XoRHub/waas-workspace-images" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var CANON='https://xorhub.github.io/waas-workspace-images/';
+  var ICONS='https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/';
+  var SLUG=/^[a-z0-9][a-z0-9._-]*$/;
+  var state={q:'',profile:'',arch:'',dep:false,sort:'name',data:null};
+  var $=function(id){return document.getElementById(id)};
+
+  function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+  function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+  // shortcut: pre-release suffixes (1.2.0-rc1) tie with the release, unreachable while versions come from X.Y.Z tags, upgrade if pre-release tags are ever published
+  function semver(v){return String(v).split('.').map(function(p){return parseInt(p,10)||0})}
+  // descending: newest first
+  function cmp(a,b){var x=semver(a),y=semver(b);for(var i=0;i<Math.max(x.length,y.length);i++){var d=(y[i]||0)-(x[i]||0);if(d)return d}return 0}
+  function isDep(e){return (e.versions||[]).length>0&&e.versions.every(function(v){return v.deprecated})}
+  function profileLabel(p){return p==='hardened'?'Hardened':p==='normal'?'Dev':p}
+  function nameOf(e){return String(e.displayName||e.app||'')}
+
+  function copy(btn,text){
+    function ok(){btn.textContent='Copied';btn.classList.add('done');$('live').textContent='Copied';setTimeout(function(){btn.textContent='Copy';btn.classList.remove('done');$('live').textContent=''},1400)}
+    function legacy(){var ta=el('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+      try{if(document.execCommand('copy'))ok()}catch(e){}document.body.removeChild(ta)}
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(ok,legacy);
+    else legacy();
+  }
+  function copyBtn(text,what){var b=el('button','cp','Copy');b.type='button';b.setAttribute('aria-label','Copy '+what);b.addEventListener('click',function(){copy(b,text)});return b}
+
+  function icon(e){
+    var box=el('div','ico');
+    var letter=(nameOf(e).trim().charAt(0)||'?').toUpperCase();
+    function fallback(){box.textContent=letter;box.style.background='hsl('+hue(String(e.app||''))+' 55% 30%)'}
+    if(typeof e.icon==='string'&&SLUG.test(e.icon)){
+      var img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.loading='lazy';img.src=ICONS+e.icon+'.svg';
+      img.onerror=fallback;box.appendChild(img);
+    }else fallback();
+    return box;
+  }
+
+  function card(e){
+    var dep=isDep(e),image=String(e.image||'');
+    var c=el('article','card'+(dep?' dep':''));
+    var head=el('div','head');head.appendChild(icon(e));
+    var t=el('div','ttl');t.appendChild(el('h3',null,nameOf(e)));t.appendChild(el('code',null,e.app));
+    head.appendChild(t);c.appendChild(head);
+
+    var bs=el('div','badges');
+    if(dep)bs.appendChild(el('span','b bad','Deprecated'));
+    if(e.profile)bs.appendChild(el('span','b '+(e.profile==='hardened'?'ok':'amber'),profileLabel(e.profile)));
+    (e.architectures||[]).forEach(function(a){bs.appendChild(el('span','b',a))});
+    if(e.os)bs.appendChild(el('span','b',e.os));
+    if(bs.firstChild)c.appendChild(bs);
+
+    if(e.description)c.appendChild(el('p','desc',e.description));
+
+    var im=el('div','img'),code=el('code',null,image);code.title=image;
+    im.appendChild(code);im.appendChild(copyBtn(image,nameOf(e)+' image reference'));c.appendChild(im);
+
+    var vs=(e.versions||[]).slice().sort(function(a,b){return cmp(a.version,b.version)});
+    if(!vs.length)return c;
+    var row=el('div','vers');
+    vs.slice(0,4).forEach(function(v){
+      var s=el('span','v'+(v.image===image?' cur':''),v.version);
+      s.title=[v.waas?'built for WaaS '+v.waas:'',v.deprecated?'deprecated':''].filter(Boolean).join(' · ');row.appendChild(s)});
+    if(vs.length>4)row.appendChild(el('span','v','+'+(vs.length-4)));
+    c.appendChild(row);
+
+    var d=el('details','all');d.appendChild(el('summary',null,'All versions ('+vs.length+')'));
+    var tw=el('div','tw'),tb=el('table','vt'),th=el('tr');
+    ['Version','WaaS','Image'].forEach(function(h){th.appendChild(el('th',null,h))});
+    var thc=el('th'),sp=el('span','sr','Copy');thc.appendChild(sp);th.appendChild(thc);tb.appendChild(th);
+    vs.forEach(function(v){
+      var vi=String(v.image||'');
+      var tr=el('tr');tr.appendChild(el('td','m',v.version+(vi===image?' (default)':'')));
+      tr.appendChild(el('td',null,v.waas||'any'));
+      var tdI=el('td','m',vi.split('/').slice(-1)[0]);tdI.title=vi;tr.appendChild(tdI);
+      var tdC=el('td');tdC.appendChild(copyBtn(vi,nameOf(e)+' '+v.version+' image reference'));tr.appendChild(tdC);tb.appendChild(tr)});
+    tw.appendChild(tb);d.appendChild(tw);c.appendChild(d);
+    return c;
+  }
+
+  function match(e){
+    if(!state.dep&&isDep(e))return false;
+    if(state.profile&&e.profile!==state.profile)return false;
+    if(state.arch&&(e.architectures||[]).indexOf(state.arch)<0)return false;
+    if(state.q){var h=[e.app,e.displayName,e.description,e.image].join(' ').toLowerCase();
+      return state.q.toLowerCase().split(/\s+/).filter(Boolean).every(function(w){return h.indexOf(w)>=0})}
+    return true;
+  }
+
+  function render(){
+    var all=state.data.images;
+    var list=all.filter(match);
+    list.sort(state.sort==='newest'
+      ?function(a,b){return cmp(a.version,b.version)||nameOf(a).localeCompare(nameOf(b))}
+      :function(a,b){return nameOf(a).localeCompare(nameOf(b))});
+    var g=$('grid');g.textContent='';
+    if(!list.length)g.appendChild(el('p','empty',all.length?'No image matches these filters.':'No image is published yet.'));
+    list.forEach(function(e){g.appendChild(card(e))});
+    $('count').textContent=all.length?'Showing '+list.length+' of '+all.length+' images':'';
+  }
+
+  function chips(){
+    var defs=[
+      {k:'profile',v:'hardened',t:'Hardened'},{k:'profile',v:'normal',t:'Dev'},
+      {k:'arch',v:'amd64',t:'amd64'},{k:'arch',v:'arm64',t:'arm64'},{k:'dep',v:true,t:'Show deprecated'}];
+    var box=$('chips');
+    defs.forEach(function(d){
+      var b=el('button','chip',d.t);b.type='button';b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',function(){
+        if(d.k==='dep'){state.dep=!state.dep;b.setAttribute('aria-pressed',String(state.dep))}
+        else{state[d.k]=state[d.k]===d.v?'':d.v;
+          [].forEach.call(box.querySelectorAll('[data-k="'+d.k+'"]'),function(x){x.setAttribute('aria-pressed','false')});
+          b.setAttribute('aria-pressed',String(state[d.k]===d.v))}
+        render()});
+      b.dataset.k=d.k;box.appendChild(b)});
+  }
+
+  function usePanel(url){
+    var snippets=[
+      {t:'WorkspaceImage',code:
+'apiVersion: waas.xorhub.io/v1alpha2\nkind: WorkspaceImage\nmetadata:\n  name: waas-images\nspec:\n  displayName: XorHub images\n  registry: ghcr.io/xorhub/waas-workspace-images\n  tagPolicy: tag\n  protocols: [vnc]\n  catalog:\n    from:\n      url: '+url+'catalog.json'},
+      {t:'Air-gapped',code:
+'curl -fsSL '+url+'catalog.json -o catalog.json\nkubectl -n waas create configmap waas-images-catalog \\\n  --from-file=catalog.json\n\n# WorkspaceImage\ncatalog:\n  from:\n    configMapKeyRef: { name: waas-images-catalog, key: catalog.json }'},
+      {t:'curl + jq',code:
+'curl -fsSL '+url+'catalog.json \\\n  | jq -r \'.images[] | "\\(.app)\\t\\(.image)"\''}];
+    var cur=0,tabs=$('usetabs');
+    function show(){$('usecode').textContent=snippets[cur].code;
+      [].forEach.call(tabs.children,function(b,i){b.setAttribute('aria-pressed',String(i===cur))})}
+    snippets.forEach(function(s,i){var b=el('button','chip',s.t);b.type='button';b.addEventListener('click',function(){cur=i;show()});tabs.appendChild(b)});
+    $('usecopy').addEventListener('click',function(){copy($('usecopy'),snippets[cur].code)});
+    show();
+  }
+
+  function theme(){
+    // the head script already applied a stored choice before first paint
+    var root=document.documentElement,b=$('theme');
+    function dark(){return root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+    function sync(){b.setAttribute('aria-pressed',String(dark()))}
+    b.addEventListener('click',function(){
+      root.dataset.theme=dark()?'light':'dark';sync();
+      try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}});
+    sync();
+  }
+
+  function fail(msg){
+    var p=el('p','err','Could not load the registry ('+msg+'). The data is at ');
+    var a=el('a',null,'catalog.json');a.href='catalog.json';p.appendChild(a);p.appendChild(document.createTextNode('.'));
+    $('grid').appendChild(p);
+  }
+
+  function load(d){
+    if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('unexpected format');
+    var imgs=Array.isArray(d.images)?d.images:[];d.images=imgs;state.data=d;
+    var nv=imgs.reduce(function(n,e){return n+(e.versions||[]).length},0);
+    var st=$('stats');
+    [[imgs.length,'images'],[nv,'versions'],[new Set(imgs.map(function(e){return e.os||'linux'})).size,'OS family']].forEach(function(x){
+      var s=el('div','stat');s.appendChild(el('b',null,String(x[0])));s.appendChild(el('span',null,x[1]));st.appendChild(s)});
+    var u=d.updated?new Date(d.updated):null;
+    $('updated').textContent=u&&!isNaN(u)?'Updated '+u.toLocaleString():'';
+    chips();
+    $('q').addEventListener('input',function(e){state.q=e.target.value.trim();render()});
+    $('sort').addEventListener('change',function(e){state.sort=e.target.value;render()});
+    render();
+  }
+
+  theme();usePanel(CANON);
+  fetch('catalog.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(load).catch(function(e){fail(e.message)});
+})();
+</script>
+</body>
 </html>

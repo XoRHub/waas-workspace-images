@@ -25,11 +25,14 @@ blocks, by the toolkit's compiler). Committed by CI only:
 `catalogs/<X.Y>/catalog.yaml` (release.yml) and
 `catalogs/<X.Y>/catalog-kasmweb.yaml` (catalog-kasmweb.yml), both
 through the Contents API. Built by CI, never committed: `site/` (all
-but `site/index.html`), the GitHub Pages artifact of `pages.yml` —
+but the page and its static assets, `site/index.html`, `site/favicon.svg`,
+`site/img/`), the GitHub Pages artifact of `pages.yml` —
 `catalog.json`, the unified registry `ci/build_registry.py` derives
 from the per-minor catalogs (which stay the source, generated per
 minor, and stay the raw.githubusercontent contract of deployed charts).
-The
+`site/index.html` is the hand-written browsable page over it (one file,
+inline CSS/JS, `fetch('catalog.json')`; `ci/tests/test_site.py` checks it
+statically). The
 per-image docs go to the CI job summary. There is no `version:` field
 anywhere: `images.yaml` `release:` is the minor, the git tag the patch.
 `release:` is maintained by `release-sync.yml`, which opens a bump PR
