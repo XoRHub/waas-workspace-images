@@ -2,7 +2,8 @@
 # https://xorhub.github.io/waas-workspace-images/catalog.json, the
 # unified registry of the latest patch of every published minor of every
 # image (ci/build_registry.py, derived from the per-minor catalogs), plus the
-# vendored schema and catalogs/<M.m>/*.yaml mirrored at the raw layout.
+# vendored schema, catalogs/<M.m>/*.yaml mirrored at the raw layout and
+# the browsable page (site/index.html).
 # The per-minor files on raw.githubusercontent.com stay the contract of
 # already-deployed waas charts; this site only republishes them.
 #
