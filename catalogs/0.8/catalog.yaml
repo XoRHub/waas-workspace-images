@@ -1,9 +1,9 @@
 apiVersion: waas.xorhub.io/catalog/v1
 images:
-- image: ghcr.io/xorhub/waas-workspace-images/chrome:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/chrome:0.8.3
   os: linux
   app: chrome
-  version: 0.8.2
+  version: 0.8.3
   icon: google-chrome
   displayName: Google Chrome
   description: Google Chrome (dl.google.com APT repo, fingerprint pinned) in a single-app kiosk session — no desktop behind
@@ -35,16 +35,16 @@ images:
       - vnc
       default: '1'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/chrome:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/chrome:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/chrome:0.7.2
     waas: '>=0.7'
-- image: ghcr.io/xorhub/waas-workspace-images/debian-desktop-13:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/debian-desktop-13:0.8.3
   os: linux
   app: debian-desktop-13
-  version: 0.8.2
+  version: 0.8.3
   icon: debian-linux
   displayName: Debian Desktop 13
   description: 'XFCE desktop over VNC on the apt core. Ships a usable baseline: Firefox, git, openssh-client, curl, vim, less,
@@ -77,16 +77,16 @@ images:
       - vnc
       default: '1'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/debian-desktop-13:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/debian-desktop-13:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/debian-desktop-13:0.7.2
     waas: '>=0.7'
-- image: ghcr.io/xorhub/waas-workspace-images/devtools:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/devtools:0.8.3
   os: linux
   app: devtools
-  version: 0.8.2
+  version: 0.8.3
   icon: visual-studio-code
   displayName: DevTools (hardened)
   description: 'XFCE work desktop with VS Code (Microsoft APT repo, fingerprint pinned) on top of the desktop baseline (Firefox,
@@ -120,16 +120,16 @@ images:
       - vnc
       default: '1'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/devtools:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/devtools:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/devtools:0.7.2
     waas: '>=0.7'
-- image: ghcr.io/xorhub/waas-workspace-images/devtools-dev:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/devtools-dev:0.8.3
   os: linux
   app: devtools-dev
-  version: 0.8.2
+  version: 0.8.3
   icon: visual-studio-code
   displayName: DevTools (dev)
   description: 'XFCE work desktop with VS Code (Microsoft APT repo, fingerprint pinned) on top of the desktop baseline (Firefox,
@@ -160,16 +160,16 @@ images:
       - vnc
       default: '1'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/devtools-dev:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/devtools-dev:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/devtools-dev:0.7.2
     waas: '>=0.7'
-- image: ghcr.io/xorhub/waas-workspace-images/fedora-desktop-43:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/fedora-desktop-43:0.8.3
   os: linux
   app: fedora-desktop-43
-  version: 0.8.2
+  version: 0.8.3
   icon: fedora
   displayName: Fedora Desktop 43
   description: 'XFCE desktop on Fedora over VNC. Ships a usable baseline: Firefox, git, openssh-clients, curl, vim, less,
@@ -202,16 +202,16 @@ images:
       - vnc
       default: '1'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/fedora-desktop-43:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/fedora-desktop-43:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/fedora-desktop-43:0.7.2
     waas: '>=0.7'
-- image: ghcr.io/xorhub/waas-workspace-images/firefox:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/firefox:0.8.3
   os: linux
   app: firefox
-  version: 0.8.2
+  version: 0.8.3
   icon: firefox
   displayName: Firefox
   description: Managed, policy-hardened Firefox in a single-app kiosk session — the browser fills the screen, no desktop behind
@@ -244,16 +244,16 @@ images:
       - vnc
       default: '1'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/firefox:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/firefox:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/firefox:0.7.2
     waas: '>=0.7'
-- image: ghcr.io/xorhub/waas-workspace-images/hermes-agent-dev:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/hermes-agent-dev:0.8.3
   os: linux
   app: hermes-agent-dev
-  version: 0.8.2
+  version: 0.8.3
   icon: hermes
   displayName: Hermes-Agent (dev)
   description: Hermes Agent (Nous Research) in its native desktop app — self-improving AI agent; keys, sessions, memories
@@ -288,16 +288,16 @@ images:
         kiosk on it instead of the native desktop app.
       default: '0'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/hermes-agent-dev:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/hermes-agent-dev:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/hermes-agent-dev:0.7.2
     waas: '>=0.7'
-- image: ghcr.io/xorhub/waas-workspace-images/libreoffice:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/libreoffice:0.8.3
   os: linux
   app: libreoffice
-  version: 0.8.2
+  version: 0.8.3
   icon: libreoffice
   displayName: LibreOffice
   description: LibreOffice (Ubuntu main packages, no third-party repo) in a single-app kiosk session — no desktop behind it.
@@ -329,16 +329,16 @@ images:
       - vnc
       default: '1'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/libreoffice:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/libreoffice:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/libreoffice:0.7.2
     waas: '>=0.7'
-- image: ghcr.io/xorhub/waas-workspace-images/ubuntu-desktop-noble:0.8.2
+- image: ghcr.io/xorhub/waas-workspace-images/ubuntu-desktop-noble:0.8.3
   os: linux
   app: ubuntu-desktop-noble
-  version: 0.8.2
+  version: 0.8.3
   icon: ubuntu-linux
   displayName: Ubuntu Desktop Noble
   description: 'XFCE desktop over VNC on the apt core. Ships a usable baseline: Firefox, git, openssh-client, curl, vim, less,
@@ -371,8 +371,8 @@ images:
       - vnc
       default: '1'
   versions:
-  - version: 0.8.2
-    image: ghcr.io/xorhub/waas-workspace-images/ubuntu-desktop-noble:0.8.2
+  - version: 0.8.3
+    image: ghcr.io/xorhub/waas-workspace-images/ubuntu-desktop-noble:0.8.3
     waas: '>=0.8'
   - version: 0.7.2
     image: ghcr.io/xorhub/waas-workspace-images/ubuntu-desktop-noble:0.7.2
