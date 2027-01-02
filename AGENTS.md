@@ -27,14 +27,16 @@ blocks, by the toolkit's compiler). Committed by CI only:
 through the Contents API. Built by CI, never committed: `site/` (all
 but the pages and their static assets, `site/index.html`, `site/api.html`,
 `site/site.css`, `site/theme.js`, `site/site.js`, `site/favicon.svg`,
-`site/img/`), the GitHub Pages artifact of `pages.yml` —
+`site/fonts/`, `site/img/`), the GitHub Pages artifact of `pages.yml` —
 `catalog.json`, the unified registry `ci/build_registry.py` derives
 from the per-minor catalogs (which stay the source, generated per
 minor, and stay the raw.githubusercontent contract of deployed charts).
 `site/index.html` is the hand-written browsable page over it
 (`fetch('catalog.json')`) and `site/api.html` the API documentation; both
 share `site.css`, `theme.js` (pre-paint, in `<head>`) and `site.js`, and
-keep only their page-specific CSS/JS inline. `ci/tests/test_site.py`
+keep only their page-specific CSS/JS inline. Their look follows
+`DESIGN.md` of the waas repo; the colors, fonts, logos and wallpaper are
+copies from its `frontend/`, so change them there first. `ci/tests/test_site.py`
 checks the pages statically; `ci/tests/test_api_page.py` fails when the
 format tables of `api.html` drift from `ci/schema/v1.schema.json`, so a
 schema sync that adds a field must also document it there. The

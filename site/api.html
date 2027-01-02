@@ -13,28 +13,28 @@
 <style>
 html{scroll-padding-top:16px}
 .toc{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
-.toc a{border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:13px}
+.toc a{border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:var(--r);padding:5px 12px;font-size:15px;text-decoration:none}
 .toc a:hover{border-color:var(--accent);text-decoration:none}
-main{padding-bottom:34px}
-.doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px;min-width:0}
+main.wrap{padding-block:20px 34px}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:20px;margin:0 0 16px;min-width:0}
 .doc h2{margin:0 0 8px;font-size:20px;line-height:1.25;color:var(--fg)}
 .doc h3{margin:22px 0 6px;font-size:16px;color:var(--fg)}
 .doc p{margin:0 0 12px;max-width:80ch}
 .doc ul{margin:0 0 12px;padding-left:20px;max-width:80ch}
 .doc li{margin:3px 0}
 .doc pre{margin:0 0 14px}
-code{font:12.5px var(--mono)}
-a code{color:var(--accent-hover)}
+code{font:14px var(--mono)}
+a code{color:var(--on-soft)}
 p code,li code{white-space:nowrap}
-p code,li code,td code,th code{background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
-table.ref{width:100%;min-width:540px;border-collapse:collapse;font-size:13.5px;margin:0}
+p code,li code,td code,th code{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-chip);padding:0 5px}
+table.ref{width:100%;min-width:540px;border-collapse:collapse;font-size:15px;margin:0}
 table.ref th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
 table.ref td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 table[data-schema] td:nth-child(-n+3),table.ref td:first-child{white-space:nowrap}
 table.ref td:last-child{min-width:240px}
 table.ref tr:last-child td{border-bottom:0}
 .tw{margin:0 0 14px}
-.note{background:var(--accent-soft);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;margin:0 0 14px;max-width:80ch}
+.note{background:var(--accent-soft);border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px;margin:0 0 14px;max-width:80ch}
 .note p{margin:0}
 /* phones: one card per row, so the Meaning column needs no sideways scroll */
 @media(max-width:640px){
@@ -52,8 +52,8 @@ p code,li code{white-space:normal;overflow-wrap:anywhere}}
 <header class="nav">
   <div class="wrap row">
     <a class="brand" href="./" aria-label="WaaS image registry">
-      <img class="logo-light" src="img/logos/logo_light.png" alt="WaaS">
-      <img class="logo-dark" src="img/logos/logo_dark.png" alt="WaaS">
+      <img class="logo-light" src="img/logos/waas-light.svg" alt="WaaS" width="108" height="32">
+      <img class="logo-dark" src="img/logos/waas-dark.svg" alt="WaaS" width="108" height="32">
       <span class="sep" aria-hidden="true"></span><span class="sub">Image registry</span>
     </a>
     <nav class="links" aria-label="Resources">
@@ -360,6 +360,7 @@ spec:
 
 <footer>
   <div class="wrap row">
+    <span class="mark"><img class="logo-light" src="img/logos/xorhub-waas-light.svg" alt="" width="28" height="28"><img class="logo-dark" src="img/logos/xorhub-waas-dark.svg" alt="" width="28" height="28">WaaS by XoRHub</span>
     <span>WaaS registry API</span>
     <span><a href="./">Registry</a> · <a href="catalog.json">catalog.json</a> · <a href="schema/v1.schema.json">schema</a> · <a href="https://github.com/XoRHub/waas-workspace-images" rel="noopener">GitHub</a></span>
   </div>
