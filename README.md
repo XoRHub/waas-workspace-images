@@ -19,7 +19,7 @@ shared/              files bind-mounted into several images (Firefox apt install
 images.yaml          layers, release minor, pinned cores, default archs, trivy gate
 catalogs/<X.Y>/      per waas minor: catalog.yaml (our images, by release.yml),
                      catalog-kasmweb.yaml (upstream kasmweb, by catalog-kasmweb.yml)
-site/                GitHub Pages: index.html, api.html, site.css, theme.js, site.js, favicon.svg, img/ committed; the rest built by `make registry`
+site/                GitHub Pages: index.html, api.html, site.css, theme.js, site.js, favicon.svg, fonts/, img/ committed; the rest built by `make registry`
 ci/                  catalog generators/validator, vendored waas schema, release/schema sync, tests
 examples/            WorkspaceTemplate and NetworkPolicy consuming an image
 HARDENING.md         app-specific gaps on top of the core's hardening contract
@@ -148,7 +148,7 @@ references, ready-to-paste `WorkspaceImage` snippets): the hand-written
 `site/index.html` (page-specific CSS and JS inline, no build step; it
 fetches `catalog.json` at load) with the shared `site/site.css`,
 `site/theme.js` and `site/site.js` and its tracked assets
-`site/favicon.svg` and `site/img/`. Icons come from the dashboard-icons CDN (`icon:` slug).
+`site/favicon.svg`, `site/fonts/` and `site/img/`. Icons come from the dashboard-icons CDN (`icon:` slug).
 `site/api.html` (<https://xorhub.github.io/waas-workspace-images/api.html>)
 documents the registry API: the endpoints, the `catalog/v1` format, how
 WaaS consumes it and how a third party publishes its own registry. Both

@@ -109,7 +109,7 @@ kasm-catalog-publish: kasm-catalog
 # published minor of every image, merged from the per-minor catalogs,
 # schema-validated), the
 # vendored schema, and catalogs/ mirrored at the raw.githubusercontent
-# layout. The committed files of site/ (index.html, favicon.svg, img/) are
+# layout. The committed files of site/ (index.html, favicon.svg, fonts/, img/) are
 # the browsable page and are never removed here.
 registry:
 	rm -rf site/catalog.json site/schema site/catalogs

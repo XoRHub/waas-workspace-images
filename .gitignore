@@ -13,4 +13,5 @@ site/*
 !site/site.js
 !site/theme.js
 !site/favicon.svg
+!site/fonts/
 !site/img/

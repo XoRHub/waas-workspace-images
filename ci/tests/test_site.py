@@ -83,21 +83,23 @@ class SitePages(unittest.TestCase):
         self.assertIn("<noscript>", self.pages["index.html"][0])
 
     def test_local_references_resolve(self):
-        for name, (_, page) in self.pages.items():
-            for ref in page.refs:
-                with self.subTest(name, ref=ref):
-                    if ref.startswith("https://"):
-                        continue
-                    self.assertNotRegex(ref, r"^[a-z]+:", ref)  # no http:, javascript:, data:
-                    if ref.startswith("#"):
-                        self.assertIn(ref[1:], page.ids, ref)
-                        continue
-                    # relative to the page, inside site/: Pages serves it under /<repo>/
-                    self.assertFalse(ref.startswith("/"), ref)
-                    self.assertNotIn("..", ref.split("/"), ref)
-                    path = ref.split("#")[0].removeprefix("./")
-                    if path:
-                        self.assertTrue((SITE / path).is_file() or path in BUILT, ref)
+        refs = [(name, ref, page.ids) for name, (_, page) in self.pages.items() for ref in page.refs]
+        urls = re.findall(r"""url\(\s*['"]?([^'")\s]+)""", self.assets["site.css"])
+        refs += [("site.css", url, set()) for url in urls if not url.startswith(("data:", "#"))]
+        for name, ref, ids in refs:
+            with self.subTest(name, ref=ref):
+                if ref.startswith("https://"):
+                    continue
+                self.assertNotRegex(ref, r"^[a-z]+:", ref)  # no http:, javascript:, data:
+                if ref.startswith("#"):
+                    self.assertIn(ref[1:], ids, ref)
+                    continue
+                # relative to the page, inside site/: Pages serves it under /<repo>/
+                self.assertFalse(ref.startswith("/"), ref)
+                self.assertNotIn("..", ref.split("/"), ref)
+                path = ref.split("#")[0].removeprefix("./")
+                if path:
+                    self.assertTrue((SITE / path).is_file() or path in BUILT, ref)
 
     def test_shared_assets_and_navbar(self):
         for name, (html, page) in self.pages.items():

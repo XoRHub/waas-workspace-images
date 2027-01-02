@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WaaS image registry</title>
-<meta name="description" content="Browse the desktop and app images published by XorHub for WaaS workspaces: latest patch of every minor, with the WaaS version each was built for.">
+<meta name="description" content="Browse the desktop and app images published by XoRHub for WaaS workspaces: latest patch of every minor, with the WaaS version each was built for.">
 <meta name="color-scheme" content="light dark">
 <script src="theme.js"></script>
 <link rel="canonical" href="https://xorhub.github.io/waas-workspace-images/">
@@ -13,64 +13,63 @@
 <style>
 html{scroll-padding-top:140px}
 .stats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:108px;box-shadow:var(--shadow)}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:10px 16px;min-width:108px;box-shadow:var(--shadow)}
 .stat b{display:block;font-size:22px;line-height:1.15;color:var(--accent)}
-.stat span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat span{font-size:14px;color:var(--muted)}
 /* toolbar */
 .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
 .bar .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .search{flex:1 1 260px;position:relative}
-.search input{width:100%;border:1px solid var(--line2);background:var(--surface);border-radius:10px;padding:9px 12px 9px 36px}
+.search input{width:100%;border:1px solid var(--line2);background:var(--surface);border-radius:var(--r);padding:9px 12px 9px 36px}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--faint)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip{border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:var(--r);padding:5px 12px;font-size:15px;cursor:pointer}
 .chip:hover{border-color:var(--accent)}
-.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-:root[data-theme="dark"] .chip[aria-pressed=true]{background:#2563eb;border-color:#2563eb}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed=true]{background:#2563eb;border-color:#2563eb}}
-.sel{border:1px solid var(--line2);background:var(--surface);border-radius:10px;padding:8px 10px;font-size:13px}
-.count{font-size:13px;color:var(--muted);margin:14px 0 10px}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sel{border:1px solid var(--line2);background:var(--surface);border-radius:var(--r);padding:8px 10px;font-size:15px}
+.count{font-size:15px;color:var(--muted);margin:14px 0 10px}
 /* grid + cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-bottom:28px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:11px;min-width:0}
 .card.dep .ico{opacity:.6}
 .head{display:flex;gap:12px;align-items:center;min-width:0}
-.ico{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);overflow:hidden;font-weight:700;color:#fff}
+.ico{width:42px;height:42px;border-radius:var(--r);flex:none;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);overflow:hidden;font-weight:700;font-size:19px}
+.ico.letter{background:var(--accent-soft);color:var(--on-soft)}
 .ico img{width:28px;height:28px;object-fit:contain}
 .ttl{min-width:0}
-.ttl h3{margin:0;font-size:16px;line-height:1.25;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ttl code{font:12px var(--mono);color:var(--muted)}
+.ttl h3{margin:0;font-size:19px;line-height:1.25;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttl code{font:13.5px var(--mono);color:var(--muted)}
 .badges{display:flex;gap:5px;flex-wrap:wrap}
-.b{font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.b{font-size:13.5px;font-weight:600;border-radius:var(--r-chip);padding:2px 7px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
 .b.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
 .b.amber{background:var(--amber-bg);color:var(--amber-fg);border-color:transparent}
-.b.bad{background:var(--bad-bg);color:var(--bad-fg);border-color:transparent}
-.desc{margin:0;font-size:13.5px;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.img{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 10px;min-width:0}
-.img code{font:12px var(--mono);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;direction:rtl;text-align:left}
-.cp{flex:none;border:1px solid var(--line2);background:var(--surface);border-radius:7px;padding:3px 9px;font-size:12px;cursor:pointer}
+.b.dep{background:var(--stop-bg);color:var(--stop-fg);border-color:transparent}
+.desc{margin:0;font-size:15px;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.img{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:6px 6px 6px 10px;min-width:0}
+.img code{font:13.5px var(--mono);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;direction:rtl;text-align:left}
+.cp{flex:none;border:1px solid var(--line2);background:var(--surface);border-radius:var(--r);padding:3px 9px;font-size:14px;cursor:pointer}
 .cp:hover{border-color:var(--accent);color:var(--accent)}
 .cp.done{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
 .vers{display:flex;gap:5px;flex-wrap:wrap}
-.v{font:12px var(--mono);border:1px solid var(--line2);border-radius:6px;padding:2px 7px;background:var(--surface);cursor:default}
-.v.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hover)}
-details.all summary{cursor:pointer;font-size:13px;color:var(--accent);list-style:none}
+.v{font:13.5px var(--mono);border:1px solid var(--line2);border-radius:var(--r-chip);padding:2px 7px;background:var(--surface);cursor:default}
+.v.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--on-soft)}
+details.all summary{cursor:pointer;font-size:15px;color:var(--accent);list-style:none}
 details.all summary::-webkit-details-marker{display:none}
 details.all summary::before{content:"▸ ";}
 details.all[open] summary::before{content:"▾ ";}
-table.vt{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+table.vt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
 table.vt th{text-align:left;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
 table.vt td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.vt tr:last-child td{border-bottom:0}
 table.vt td.m{font-family:var(--mono)}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
 /* use panel */
-.use{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:6px 0 34px}
+.use{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;margin:6px 0 34px}
 .use h2{margin:0 0 4px;font-size:18px;color:var(--fg)}
-.use p{margin:0 0 12px;color:var(--muted);font-size:14px}
-.tabs{display:flex;gap:6px;margin-bottom:8px}
+.use p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .prewrap{position:relative}
-.prewrap .cp{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);color:#e2e8f0;border-color:rgba(255,255,255,.25)}
+.prewrap .cp{position:absolute;top:8px;right:8px}
 .err{grid-column:1/-1;padding:30px;text-align:center;color:var(--bad-fg)}
 noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
 @media(max-width:640px){.bar{position:static}}
@@ -80,8 +79,8 @@ noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
 <header class="nav">
   <div class="wrap row">
     <a class="brand" href="./" aria-label="WaaS image registry">
-      <img class="logo-light" src="img/logos/logo_light.png" alt="WaaS">
-      <img class="logo-dark" src="img/logos/logo_dark.png" alt="WaaS">
+      <img class="logo-light" src="img/logos/waas-light.svg" alt="WaaS" width="108" height="32">
+      <img class="logo-dark" src="img/logos/waas-dark.svg" alt="WaaS" width="108" height="32">
       <span class="sep" aria-hidden="true"></span><span class="sub">Image registry</span>
     </a>
     <nav class="links" aria-label="Resources">
@@ -99,7 +98,7 @@ noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
 <section class="hero">
   <div class="wrap">
     <h1>Images for WaaS workspaces</h1>
-    <p>Desktop and app images published by XorHub, the latest patch of every minor, with the WaaS version each one was built for.</p>
+    <p>Desktop and app images published by XoRHub, the latest patch of every minor, with the WaaS version each one was built for.</p>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
 </section>
@@ -138,6 +137,7 @@ noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
 
 <footer>
   <div class="wrap row">
+    <span class="mark"><img class="logo-light" src="img/logos/xorhub-waas-light.svg" alt="" width="28" height="28"><img class="logo-dark" src="img/logos/xorhub-waas-dark.svg" alt="" width="28" height="28">WaaS by XoRHub</span>
     <span id="updated"></span>
     <span><a href="catalog.json">catalog.json</a> · <a href="schema/v1.schema.json">schema</a> · <a href="api.html">API</a> · <a href="https://github.com/XoRHub/waas-workspace-images" rel="noopener">GitHub</a></span>
   </div>
@@ -154,7 +154,6 @@ noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
   var $=function(id){return document.getElementById(id)};
 
   function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
-  function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
   // shortcut: pre-release suffixes (1.2.0-rc1) tie with the release, unreachable while versions come from X.Y.Z tags, upgrade if pre-release tags are ever published
   function semver(v){return String(v).split('.').map(function(p){return parseInt(p,10)||0})}
   // descending: newest first
@@ -175,7 +174,7 @@ noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
   function icon(e){
     var box=el('div','ico');
     var letter=(nameOf(e).trim().charAt(0)||'?').toUpperCase();
-    function fallback(){box.textContent=letter;box.style.background='hsl('+hue(String(e.app||''))+' 55% 30%)'}
+    function fallback(){box.textContent=letter;box.classList.add('letter')}
     if(typeof e.icon==='string'&&SLUG.test(e.icon)){
       var img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.loading='lazy';img.src=ICONS+e.icon+'.svg';
       img.onerror=fallback;box.appendChild(img);
@@ -191,7 +190,7 @@ noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
     head.appendChild(t);c.appendChild(head);
 
     var bs=el('div','badges');
-    if(dep)bs.appendChild(el('span','b bad','Deprecated'));
+    if(dep)bs.appendChild(el('span','b dep','Deprecated'));
     if(e.profile)bs.appendChild(el('span','b '+(e.profile==='hardened'?'ok':'amber'),profileLabel(e.profile)));
     (e.architectures||[]).forEach(function(a){bs.appendChild(el('span','b',a))});
     if(e.os)bs.appendChild(el('span','b',e.os));
@@ -265,7 +264,7 @@ noscript p{margin:0;padding:30px 20px;text-align:center;color:var(--text)}
   function usePanel(url){
     var snippets=[
       {t:'WorkspaceImage',code:
-'apiVersion: waas.xorhub.io/v1alpha2\nkind: WorkspaceImage\nmetadata:\n  name: waas-images\nspec:\n  displayName: XorHub images\n  registry: ghcr.io/xorhub/waas-workspace-images\n  tagPolicy: tag\n  protocols: [vnc]\n  catalog:\n    from:\n      url: '+url+'catalog.json'},
+'apiVersion: waas.xorhub.io/v1alpha2\nkind: WorkspaceImage\nmetadata:\n  name: waas-images\nspec:\n  displayName: XoRHub images\n  registry: ghcr.io/xorhub/waas-workspace-images\n  tagPolicy: tag\n  protocols: [vnc]\n  catalog:\n    from:\n      url: '+url+'catalog.json'},
       {t:'Air-gapped',code:
 'curl -fsSL '+url+'catalog.json -o catalog.json\nkubectl -n <platform-namespace> create configmap waas-images-catalog \\\n  --from-file=catalog.json\n\n# WorkspaceImage\ncatalog:\n  from:\n    configMapKeyRef: { name: waas-images-catalog, key: catalog.json }'},
       {t:'curl + jq',code:
